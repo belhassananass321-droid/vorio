@@ -1,0 +1,651 @@
+#!/usr/bin/env python3
+"""Builds the static vorioadvisory.com site from the VORIO Figma designs.
+
+Run from the repo root:  python3 tools/build.py
+Edit the SETTINGS block below for prices, links and proof, then rebuild and commit the HTML.
+"""
+import html, json, os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from services_data import S as SERVICES, REG, GSA, MKT
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://vorioadvisory.com"
+
+# ---------------------------------------------------------------- SETTINGS
+EMAIL = "anass@vorioadvisory.com"
+FORM_ACTION = f"https://formsubmit.co/{EMAIL}"
+BOOK_URL = "/contact?topic=call#form"      # swap for the Google Calendar booking link when it exists
+LINKEDIN_URL = ""                           # company LinkedIn URL; hidden while empty
+ADDRESS = "9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235"
+STARTER_PRICE = None                        # e.g. "$3,500". None shows "Price on request"
+PREMIUM_COUNT = None                        # e.g. "60 submissions a month". None shows a neutral line
+# Proof: only real, client-approved facts. Each item: (value, label, link or "")
+PROOF = [("500+", "primes and partners in the Vorio network", "")]
+# Team: (name, role, detail). Section is hidden while empty.
+TEAM = []
+# --------------------------------------------------------------------------
+
+e = html.escape
+
+def br(s):
+    return e(s).replace("\n", "<br />")
+
+NAV = [("/services/", "Services"), ("/pricing", "Pricing"), ("/partners", "Partners"), ("/about", "About"), ("/contact", "Contact")]
+
+def head(title, desc, path, ld=None):
+    canon = SITE + (path if path != "/index" else "/").replace("/index", "/")
+    ldj = ""
+    if ld:
+        ldj = '\n    <script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{e(title)}</title>
+    <meta name="description" content="{e(desc)}" />
+    <link rel="canonical" href="{canon}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{canon}" />
+    <meta property="og:title" content="{e(title)}" />
+    <meta property="og:description" content="{e(desc)}" />{ldj}
+    <link rel="icon" href="/assets/v-mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/vorio.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+"""
+
+def nav(active):
+    links = "".join(
+        f'<a href="{h}"' + (' aria-current="page"' if h == active else "") + f">{t}</a>" for h, t in NAV)
+    return f"""    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="/" aria-label="Vorio Advisory home">
+          <img src="/assets/v-mark.svg" alt="" width="36" height="35" />
+          <span class="brand-text"><b>vorio</b><small>ADVISORY</small></span>
+        </a>
+        <button class="mobile-toggle" type="button" aria-label="Open menu" aria-controls="site-nav"><span></span><span></span><span></span></button>
+        <nav class="navlinks" id="site-nav" aria-label="Primary">
+          {links}
+          <a class="btn btn-primary" href="{BOOK_URL}">Book a consultation&nbsp;→</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+"""
+
+def footer():
+    li = f'<li><a href="{LINKEDIN_URL}">LinkedIn</a></li>' if LINKEDIN_URL else ""
+    return f"""    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <a class="brand" href="/" aria-label="Vorio Advisory home"><img src="/assets/v-mark.svg" alt="" width="36" height="35" /><span class="brand-text"><b>vorio</b><small>ADVISORY</small></span></a>
+            <p class="muted" style="margin-top:18px;max-width:280px">The outsourced proposal team for small federal contractors.</p>
+          </div>
+          <div><p class="lbl">WORK WITH US</p><ul>
+            <li><a href="/pricing">Monthly proposal packs</a></li>
+            <li><a href="/free-analysis">Free company analysis</a></li>
+            <li><a href="/partners">Partnerships</a></li>
+            <li><a href="/services/">All services</a></li></ul></div>
+          <div><p class="lbl">EXPLORE VORIO</p><ul>
+            <li><a href="/about">About Vorio</a></li>
+            <li><a href="/services/sam-registration">SAM registration</a></li>
+            <li><a href="/services/certifications">Certifications</a></li>
+            <li><a href="/services/gsa-schedule">GSA Schedule</a></li></ul></div>
+          <div><p class="lbl">CONTACT</p><ul>
+            <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+            <li><a href="{BOOK_URL}">Book a consultation →</a></li>{li}
+            <li class="muted">{e(ADDRESS)}</li></ul></div>
+        </div>
+        <div class="footer-base">
+          <span class="mono">© <span data-year>2026</span> Vorio Advisory LLC. All rights reserved.</span>
+          <span>Vorio is an independent consulting business, not a government agency. Government contracts are not guaranteed. Registering on SAM.gov is free.</span>
+          <a href="/privacy">Privacy</a>
+        </div>
+      </div>
+    </footer>
+    <script src="/assets/site.js" defer></script>
+  </body>
+</html>
+"""
+
+def write(path, title, desc, body, active=None, ld=None):
+    out = head(title, desc, path, ld) + nav(active) + body + footer()
+    fp = os.path.join(ROOT, (path.strip("/") or "index") + ".html")
+    os.makedirs(os.path.dirname(fp), exist_ok=True)
+    with open(fp, "w") as f:
+        f.write(out)
+    return path
+
+def secthead(eyebrow, title, lede=None, h="h2"):
+    l = f'<p class="lede">{e(lede)}</p>' if lede else ""
+    return f'<div class="head"><p class="eyebrow">{e(eyebrow)}</p><{h}>{br(title)}</{h}>{l}</div>'
+
+def faq_html(items):
+    return '<div class="faq">' + "".join(
+        f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in items) + "</div>"
+
+def faq_ld(items):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
+
+HELP = [("call", "A 20-minute consultation"), ("analysis", "Free company analysis"), ("starter", "Starter pack"),
+        ("team", "Team pack ($6,000 pilot)"), ("premium", "Premium pack"), ("partner", "Partnership"),
+        ("registration", "SAM registration"), ("certification", "Certifications"), ("gsa", "GSA Schedule"),
+        ("other", "Something else")]
+
+def form(title, subject, fields, button, ok, select=True, message=False, form_id="form", dark=False):
+    rows = []
+    for pair in fields:
+        cells = "".join(
+            f'<label class="field"><span>{e(lbl)}</span><input name="{n}" type="{t}"' + (" required" if req else "") +
+            (f' autocomplete="{ac}"' if ac else "") + " /></label>" for (lbl, n, t, req, ac) in pair)
+        rows.append(f'<div class="form-row">{cells}</div>' if len(pair) > 1 else cells)
+    sel = ""
+    if select:
+        opts = "".join(f'<option value="{e(t)}" data-topic="{k}">{e(t)}</option>' for k, t in HELP)
+        sel = f'<label class="field"><span>What can we help with?</span><select name="help_with">{opts}</select></label>'
+    msg = '<label class="field"><span>Message (optional)</span><textarea name="message"></textarea></label>' if message else ""
+    return f"""<form class="form js-send" id="{form_id}" method="post" action="{FORM_ACTION}" data-ok="{e(ok)}">
+            <h2>{e(title)}</h2>
+            <input type="hidden" name="_subject" value="{e(subject)}" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            {''.join(rows)}{sel}{msg}
+            <button class="btn btn-primary btn-block" type="submit">{e(button)}&nbsp;→</button>
+            <p class="form-status" role="status" hidden></p>
+            <p class="note">Goes straight to {EMAIL}. We reply within one business day.</p>
+          </form>"""
+
+NAME = [("First name", "first_name", "text", True, "given-name"), ("Last name", "last_name", "text", True, "family-name")]
+WORK = [("Work email", "email", "email", True, "email"), ("Company name", "company", "text", True, "organization")]
+
+def cta(title, body):
+    return f"""      <section class="section dark">
+        <div class="wrap">
+          <p class="eyebrow">LET’S TALK ABOUT YOUR BUSINESS</p>
+          <h2 style="font-size:clamp(32px,4.2vw,48px);line-height:1.12;margin:16px 0 18px;max-width:900px">{br(title)}</h2>
+          <p style="font-size:18px;opacity:.8;max-width:700px;margin-bottom:32px">{e(body)}</p>
+          <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">Book a consultation&nbsp;→</a><a class="btn btn-outline-light" href="/free-analysis">Get a free company analysis</a></div>
+        </div>
+      </section>
+"""
+
+def packs_html():
+    starter = STARTER_PRICE or None
+    prem = PREMIUM_COUNT or "Volume agreed with you"
+    rows = [
+        ("STARTER", starter, "10 submissions a month", "For firms that bid a few times a month.",
+         ["Bid sourcing and bid/no-bid calls", "Compliance matrix for every bid", "Writing, pricing and submission prep", "Your pipeline in CIDK"],
+         False, "starter", "Talk about Starter"),
+        ("TEAM", "$8,000", "30 proposals a month", "The core retainer for firms that want volume. Your first month runs as a $6,000 pilot.",
+         ["Everything in Starter", "Pricing with real supplier quotes", "Weekly pipeline review", "A named proposal lead"],
+         True, "team", "Start the $6,000 pilot"),
+        ("PREMIUM", "$14,000", prem, "For high volume and larger, multi-volume proposals.",
+         ["Everything in Team", "Multi-volume and larger bids", "Teaming and sub coordination", "Priority turnaround"],
+         False, "premium", "Talk about Premium"),
+    ]
+    out = []
+    for tier, price, count, desc, feats, hot, topic, btn in rows:
+        tag = '<span class="tag">MOST CHOSEN</span>' if hot else ""
+        pr = (f'<div class="price"><b>{price}</b><span>/ month</span></div>' if price
+              else '<div class="price"><b style="font-size:32px">Price on request</b></div>')
+        ticks = "".join(f"<li>{e(f)}</li>" for f in feats)
+        out.append(f"""<div class="pack{' hot' if hot else ''}">
+              <p class="tier">{tier}{tag}</p>{pr}
+              <p class="count">{e(count)}</p><p class="desc">{e(desc)}</p><hr />
+              <ul class="ticks check">{ticks}</ul>
+              <a class="btn {'btn-primary' if hot else 'btn-outline'}" href="/contact?topic={topic}#form">{btn}&nbsp;→</a>
+            </div>""")
+    return '<div class="packs">' + "".join(out) + "</div>"
+
+PARTNER_OPTS = [
+    ("Network member", "Get found by primes in your state.",
+     ["Your profile and capability statement shared with network primes in your state", "Alerts when a prime there needs a sub in your NAICS codes"],
+     "Firms new to federal work that want to be found"),
+    ("Teaming partner", "Get matched to live bids.",
+     ["We match you to specific bids where a prime needs a sub", "We make the introduction", "We prepare your part of the proposal and the teaming agreement"],
+     "Firms ready to sub now on live bids"),
+    ("Strategic partner", "A steady flow of sub work.",
+     ["A named Vorio lead runs your sub pursuits across the state", "Relationships with 3 to 5 target primes", "Every pursuit tracked in CIDK"],
+     "Established firms that want a steady flow of sub work"),
+]
+
+def proof_html():
+    cards = []
+    for v, l, link in PROOF:
+        inner = f'<p class="stat">{e(v)}</p><p class="stat-label">{e(l)}</p>'
+        cards.append(f'<a class="card white" href="{e(link)}">{inner}</a>' if link else f'<div class="card white">{inner}</div>')
+    return "".join(cards)
+
+def team_html():
+    if not TEAM:
+        return ""
+    cards = "".join(f'<div class="card white"><h3>{e(n)}</h3><p><strong>{e(r)}</strong></p><p>{e(d)}</p></div>' for n, r, d in TEAM)
+    return f'<section class="section"><div class="wrap">{secthead("WHO DOES THE WORK", "The people behind your proposals.")}<div class="grid g4">{cards}</div></div></section>'
+
+ORG_LD = {"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Vorio Advisory", "url": SITE + "/",
+          "logo": SITE + "/assets/v-mark.svg", "email": EMAIL,
+          "description": "Outsourced proposal team and business development partner for small federal contractors.",
+          "address": {"@type": "PostalAddress", "streetAddress": "9211 Forest Hill Avenue, Suite 200", "addressLocality": "Richmond",
+                      "addressRegion": "VA", "postalCode": "23235", "addressCountry": "US"}}
+
+HOME_FAQ = [
+    ("What counts as a submission?", "One complete response to one solicitation, prepared to the bid’s instructions and handed to you for approval and signature."),
+    ("Who approves pricing and submits?", "You do. We prepare the pricing with real supplier quotes; your authorized team approves, signs and submits."),
+    ("Is SAM.gov registration free?", "Yes. Registering on SAM.gov costs nothing. Our fees are for optional consulting and proposal work, not a government registration fee."),
+    ("Does working with Vorio guarantee a contract?", "No. Nobody can promise an award. We make sure every bid you send is one worth sending, and that it is compliant."),
+    ("What is CIDK?", "Vorio’s partner software. Your pipeline, bids and deadlines live there, and you get a login from day one."),
+]
+
+pages = []
+
+# ---------------------------------------------------------------- HOME
+svc_cards = [
+    ("01", "Build your foundation", "SAM registration", "Registration, updates and renewals with a clear view of what is required.", "/services/sam-registration", "Explore registration"),
+    ("02", "Stand apart", "Small business certifications", "Eligibility and applications for WOSB, SDVOSB, HUBZone and 8(a).", "/services/certifications", "Explore certifications"),
+    ("03", "Open new doors", "GSA Schedule support", "Readiness, offer preparation and the steps toward a Multiple Award Schedule.", "/services/gsa-schedule", "Explore GSA support"),
+    ("04", "Find your fit", "Opportunity intelligence", "Bids matched to your NAICS codes, set-asides and capacity, with a bid/no-bid call on each.", "/services/opportunity-intelligence", "See how we qualify bids"),
+    ("05", "Tell your story", "Capability statements", "A one-page introduction buyers and primes can read in a minute.", "/services/capability-statements", "Shape your statement"),
+    ("06", "Put your best bid forward", "Proposal development", "Compliance matrix, writing, pricing with real supplier quotes and submission prep.", "/pricing", "See the monthly packs"),
+]
+svc_html = "".join(f"""<a class="card" href="{h}"><div class="card-top"><span class="num-badge">{n}</span><span class="cat">{e(c)}</span></div>
+              <h3>{e(t)}</h3><p>{e(d)}</p><span class="link">{e(l)} →</span></a>""" for n, c, t, d, h, l in svc_cards)
+partner_cards = "".join(f'<div class="card white"><h3>{e(t)}</h3><p>{e(" ".join(f))}</p><p class="cat">BEST FOR</p><p style="color:var(--navy);font-weight:600;font-size:14px">{e(b)}</p></div>'
+                        for t, d, f, b in PARTNER_OPTS)
+method = [("01", "Qualify", "We check fit, eligibility and capacity before anyone writes a word."),
+          ("02", "Position", "Registrations, certifications and teaming that make you eligible and credible."),
+          ("03", "Pursue", "Compliance matrix, writing and pricing with real supplier quotes."),
+          ("04", "Win", "Final checks, your approval and signature, then submission on time.")]
+method_html = "".join(f'<div class="card"><p class="n">{n}</p><h3>{t}</h3><p>{e(d)}</p></div>' for n, t, d in method)
+
+home = f"""      <section class="hero">
+        <div class="wrap">
+          <div class="hero-grid">
+            <div>
+              <p class="eyebrow">FEDERAL PROPOSALS &nbsp;/&nbsp; SMALL BUSINESS GOVCON</p>
+              <h1>Direction that<br />wins work.</h1>
+              <p class="sub">The outsourced proposal team for small businesses going after federal contracts.</p>
+              <p class="body">We find the bids you can win, price them with real supplier quotes, and get them submitted. You approve and sign. Our prices are on this site.</p>
+              <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">Book a consultation&nbsp;→</a><a class="btn btn-outline" href="/free-analysis">Get a free company analysis</a></div>
+            </div>
+            <aside class="panel">
+              <p class="eyebrow">FREE COMPANY ANALYSIS</p>
+              <h2>See where you stand before you spend a dollar.</h2>
+              <ul class="ticks">
+                <li>Your SAM.gov record and registration status</li>
+                <li>Certification fit: 8(a), WOSB, SDVOSB, HUBZone</li>
+                <li>NAICS codes and past federal awards</li>
+                <li>Open bids matched to what you do</li>
+                <li>Onboarding onto CIDK with your own pipeline</li>
+              </ul>
+              <a class="btn btn-primary" href="/free-analysis">Get my free analysis&nbsp;→</a>
+            </aside>
+          </div>
+          <div class="roadmap">
+            <div><p class="n">YOUR NEXT CHAPTER</p><h2>Federal opportunity.<br />Within reach.</h2></div>
+            <div><p class="n">01</p><h3>Get ready</h3><p>SAM registration and eligibility</p></div>
+            <div><p class="n">02</p><h3>Get positioned</h3><p>Certifications and GSA Schedule</p></div>
+            <div><p class="n">03</p><h3>Go after it</h3><p>Bids, proposals and submission</p></div>
+          </div>
+        </div>
+      </section>
+      <section class="section tight bg-ivory">
+        <div class="wrap">
+          <div class="proof-head"><p class="eyebrow">PROOF, NOT PROMISES</p><p class="muted" style="font-size:14px">Only real numbers, each one you can check.</p></div>
+          <div class="grid g4">{proof_html()}</div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          {secthead("WHAT WE HELP YOU DO", "Your ambition. Our expertise.", "The right support, whether you are registering for the first time or bidding every week.")}
+          <div class="grid g3">{svc_html}</div>
+          <p style="margin-top:28px"><a class="link" href="/services/">See all {len(SERVICES)} services →</a></p>
+        </div>
+      </section>
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          {secthead("PRICING", "Monthly proposal packs.\nThe price is on the page.", "One team finds the bids, writes the proposals, prices them with real supplier quotes and gets them submitted. You approve and sign every one.")}
+          {packs_html()}
+          <p class="fine">Registration, certification and GSA Schedule work is quoted separately. SAM.gov registration itself is free. <a class="link" href="/pricing">Full pricing →</a></p>
+        </div>
+      </section>
+      <section class="section bg-ivory">
+        <div class="wrap">
+          {secthead("PARTNERSHIPS", "Win subcontract work\nin your state.", "Vorio works with a network of 500+ primes and partners. Partners get access to it, so they can win sub work where they already operate. Terms are agreed with each partner.")}
+          <div class="grid g3">{partner_cards}</div>
+          <p style="margin-top:32px"><a class="btn btn-primary" href="/partners">Become a partner&nbsp;→</a></p>
+        </div>
+      </section>
+      <section class="section dark">
+        <div class="wrap">
+          {secthead("THE VORIO METHOD", "Less guesswork.\nMore forward momentum.", "Every pursuit runs the same four steps, and you can see each one in CIDK.")}
+          <div class="grid g4">{method_html}</div>
+        </div>
+      </section>
+{team_html()}
+      <section class="section">
+        <div class="wrap faq-wrap">
+          <div><p class="eyebrow">GOOD QUESTIONS. CLEAR ANSWERS.</p><h2>Let’s clear<br />a few things up.</h2><a class="link" href="/contact">Have a different question? Let’s talk →</a></div>
+          {faq_html(HOME_FAQ)}
+        </div>
+      </section>
+      <section class="section dark">
+        <div class="wrap split form-right">
+          <div>
+            <p class="eyebrow">YOUR NEXT STEP STARTS HERE</p>
+            <h2 style="font-size:clamp(40px,5.4vw,56px);line-height:1.08;margin:18px 0 20px">Let’s find your<br />way forward.</h2>
+            <p style="font-size:18px;opacity:.8;margin-bottom:32px">Book 20 minutes, or tell us about your business and we will send your free company analysis.</p>
+            <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">Book a consultation&nbsp;→</a><a class="btn btn-outline-light" href="mailto:{EMAIL}">Email {EMAIL}</a></div>
+          </div>
+          {form("Tell us about your business", "New enquiry from vorioadvisory.com (home)", [NAME, WORK, [("UEI or CAGE code (optional)", "uei_cage", "text", False, ""), ("NAICS codes (optional)", "naics", "text", False, "")]], "Request a consultation", "Received. We will reply within one business day.", form_id="home-form")}
+        </div>
+      </section>
+"""
+pages.append(write("/index", "Federal Proposal Team for Small Businesses | Vorio Advisory",
+                   "Vorio is the outsourced proposal team for small federal contractors: bids found, priced with real supplier quotes and submitted. Monthly packs from $8,000. Free company analysis.",
+                   home, "/", [ORG_LD, faq_ld(HOME_FAQ)]))
+
+# ---------------------------------------------------------------- PRICING
+PRICING_FAQ = [
+    ("What counts as a submission?", "One complete response to one solicitation, prepared to the bid’s instructions and handed to you for approval and signature."),
+    ("What happens in the $6,000 pilot month?", "You get the Team pack at a lower first-month price, so you can see the work before committing to the full monthly rate."),
+    ("Who approves pricing and submits?", "You do. We build the pricing from real supplier quotes; your authorized team approves, signs and submits."),
+    ("Is registration or certification work included?", "It is quoted separately after your free company analysis, or folded into a pack when it makes sense."),
+]
+incl = [("01", "Qualify", "We read the solicitation and make a bid/no-bid call with you."),
+        ("02", "Map", "Instructions and evaluation factors become a compliance matrix."),
+        ("03", "Write and price", "Sections drafted with your experts; pricing built from real supplier quotes."),
+        ("04", "Hand off", "Final compliance check, then your approval, signature and submission.")]
+other = [("SAM registration and renewals", "Registration itself is free on SAM.gov. We prepare your information and work through validation.", "/services/sam-registration"),
+         ("Certifications", "8(a), WOSB / EDWOSB, VOSB / SDVOSB, HUBZone, and MBE, VBE and WBE supplier credentials.", "/services/certifications"),
+         ("GSA Multiple Award Schedule", "Readiness review, offer package and planning for life after award.", "/services/gsa-schedule")]
+pricing = f"""      <section class="section bg-ivory">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / Pricing</p>
+          {secthead("MONTHLY PROPOSAL PACKS", "Your outsourced\nproposal team.", "Thirty compliant proposals a month costs less than one in-house proposal writer. Pick a pack, see the price, start with a pilot.", "h1").replace('<h1>', '<h1 class="page-title">')}
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">{packs_html()}</div>
+      </section>
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          {secthead("IN EVERY PACK", "What a submission includes.")}
+          <div class="grid g4">{''.join(f'<div class="card"><p class="n">{n}</p><h3>{t}</h3><p>{e(d)}</p></div>' for n, t, d in incl)}</div>
+        </div>
+      </section>
+      <section class="section bg-ivory">
+        <div class="wrap">
+          {secthead("QUOTED SEPARATELY", "Registration, certification and GSA.", "These are one-off projects. We quote them after the free company analysis, or fold them into a pack.")}
+          <div class="grid g3">{''.join(f'<a class="card white" href="{h}"><h3>{e(t)}</h3><p>{e(d)}</p><span class="link">Learn more →</span></a>' for t, d, h in other)}</div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap faq-wrap">
+          <div><p class="eyebrow">PRICING QUESTIONS</p><h2>Straight answers.</h2></div>
+          {faq_html(PRICING_FAQ)}
+        </div>
+      </section>
+{cta("Not sure which pack fits?", "Start with the free company analysis. It shows how many bids you could be going after each month.")}"""
+pages.append(write("/pricing", "Federal Proposal Writing Prices: Monthly Packs | Vorio Advisory",
+                   "Monthly proposal packs for small federal contractors. Team: 30 proposals a month for $8,000, with a $6,000 pilot month. Premium: $14,000 a month.",
+                   pricing, "/pricing", [faq_ld(PRICING_FAQ)]))
+
+# ---------------------------------------------------------------- PARTNERS
+popts = "".join(f"""<div class="card white"><h3>{e(t)}</h3><p>{e(d)}</p><ul class="ticks" style="margin:0">{''.join(f'<li style="color:var(--navy)">{e(x)}</li>' for x in f)}</ul>
+              <p class="cat" style="margin-top:8px">BEST FOR</p><p style="color:var(--navy);font-weight:600;font-size:14px">{e(b)}</p>
+              <a class="btn btn-outline" style="margin-top:auto;justify-content:center" href="#form">Talk about this option&nbsp;→</a></div>""" for t, d, f, b in PARTNER_OPTS)
+how = [("01", "Profile", "We review your capabilities, NAICS codes, certifications and state."),
+       ("02", "Match", "We find primes in the network that need what you do."),
+       ("03", "Introduce", "We make the introduction and prepare your part of the bid."),
+       ("04", "Track", "Every pursuit lives in CIDK, so you see where each one stands.")]
+partners = f"""      <section class="section dark">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / Partners</p>
+          {secthead("THE VORIO NETWORK", "Sub work in your state,\nthrough 500+ primes and partners.", "Primes need capable small businesses for their teams. We know who they are and what they need. Partners get the introductions.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          <div class="actions"><a class="btn btn-primary" href="#form">Become a partner&nbsp;→</a><a class="btn btn-outline-light" href="{BOOK_URL}">Book a consultation</a></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          {secthead("THREE WAYS IN", "Pick how involved you want us to be.", "Every option gives you access to the network. Terms are agreed with each partner.")}
+          <div class="grid g3">{popts}</div>
+        </div>
+      </section>
+      <section class="section bg-ivory">
+        <div class="wrap">
+          {secthead("HOW IT WORKS", "From first call to first sub award.")}
+          <div class="grid g4">{''.join(f'<div class="card white"><p class="n">{n}</p><h3>{t}</h3><p>{e(d)}</p></div>' for n, t, d in how)}</div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap split form-right">
+          <div>{secthead("APPLY", "Want primes to find you?", "Tell us your state, NAICS codes and certifications. We will tell you which partner option fits.")}</div>
+          {form("Become a partner", "Partnership enquiry from vorioadvisory.com", [NAME, WORK, [("State", "state", "text", True, "address-level1"), ("NAICS codes", "naics", "text", False, "")], [("Certifications held (optional)", "certifications", "text", False, "")]], "Send partner enquiry", "Received. We will reply within one business day.", select=False, message=True)}
+        </div>
+      </section>
+"""
+pages.append(write("/partners", "Subcontracting Partnerships for Small Contractors | Vorio Advisory",
+                   "Join Vorio's network of 500+ primes and partners and win subcontract work in your state. Network member, teaming partner or strategic partner.",
+                   partners, "/partners"))
+
+# ---------------------------------------------------------------- FREE ANALYSIS
+fa_items = [("01", "Your SAM.gov record", "Registration status, expiry date, and anything that would stop an award."),
+            ("02", "Certifications and NAICS fit", "Which set-asides you qualify for, and which codes buyers search for you under."),
+            ("03", "Past awards", "What you, and firms like you, have won, from public award records."),
+            ("04", "Matched open bids", "Live opportunities that fit your codes, set-asides and capacity."),
+            ("05", "CIDK onboarding", "Your own pipeline in CIDK, Vorio’s partner software, with the matched bids loaded.")]
+fa = f"""      <section class="section bg-ivory">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / Free company analysis</p>
+          <div class="split form-right">
+            <div>
+              <p class="eyebrow">FREE. NO OBLIGATION.</p>
+              <h1 class="page-title" style="margin:16px 0 20px">Know where you stand in federal contracting.</h1>
+              <p class="lede muted" style="font-size:18px">We review your company the way a contracting officer would, then show you the bids you could go after this month. It costs nothing.</p>
+              <ol class="steps">{''.join(f'<li><span class="n">{n}</span><div><h3>{e(t)}</h3><p>{e(d)}</p></div></li>' for n, t, d in fa_items)}</ol>
+            </div>
+            {form("Request your free analysis", "Free company analysis request", [NAME, WORK, [("UEI or CAGE code", "uei_cage", "text", False, ""), ("NAICS codes (if you know them)", "naics", "text", False, "")], [("Certifications held (optional)", "certifications", "text", False, ""), ("State", "state", "text", False, "address-level1")]], "Send me my analysis", "Received. We will start your analysis and reply within one business day.", select=False)}
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          {secthead("WHAT HAPPENS NEXT", "Three steps.")}
+          <div class="grid g3">
+            <div class="card"><p class="n">01</p><h3>We review</h3><p>Our team pulls your public records and matches open bids.</p></div>
+            <div class="card"><p class="n">02</p><h3>You get the write-up</h3><p>A plain-language report and your CIDK login.</p></div>
+            <div class="card"><p class="n">03</p><h3>20-minute walkthrough</h3><p>We go through it together and agree what to do next, if anything.</p></div>
+          </div>
+        </div>
+      </section>
+"""
+pages.append(write("/free-analysis", "Free Federal Contracting Company Analysis | Vorio Advisory",
+                   "Get a free analysis of your federal readiness: SAM record, certifications, NAICS codes, past awards and matched open bids, plus onboarding onto CIDK.",
+                   fa, "/free-analysis"))
+
+# ---------------------------------------------------------------- ABOUT
+flow = [("01", "Capture", "Bids sourced from SAM.gov and our capture tools, qualified against your profile."),
+        ("02", "Bid approval", "You decide bid or no-bid on every opportunity."),
+        ("03", "Dedicated ops", "Writing, sourcing real supplier quotes and peer QA."),
+        ("04", "Submission", "Final compliance check, your signature, on-time submission.")]
+about = f"""      <section class="section dark">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / About</p>
+          {secthead("ABOUT VORIO", "Strategic advice.\nEmbedded execution.", "Vorio is a business development partner for small firms going after government and commercial work. We find the bids worth chasing, run the pursuit, and stay until it is won or lost.", "h1").replace('<h1>', '<h1 class="page-title">')}
+        </div>
+      </section>
+      <section class="section bg-ivory">
+        <div class="wrap split">
+          <div><p class="eyebrow">VORIO / NORTH</p><p style="font-size:28px;font-weight:500;line-height:1.35;margin-top:16px">The name comes from βόρειος, the north. We find your direction, then we follow it with you.</p></div>
+          <div><p class="eyebrow">THE PROMISE</p><p style="font-size:28px;font-weight:500;color:var(--blue);margin:16px 0">The more you grow, we grow.</p><p class="muted">Our packs are priced in the open and our partnerships are built on your growth, not on hours billed.</p></div>
+        </div>
+      </section>
+{team_html()}
+      <section class="section">
+        <div class="wrap">
+          {secthead("HOW A PROPOSAL MOVES", "Capture to submission, with a dedicated team.")}
+          <div class="grid g4">{''.join(f'<div class="card"><p class="n">{n}</p><h3>{t}</h3><p>{e(d)}</p></div>' for n, t, d in flow)}</div>
+        </div>
+      </section>
+      <section class="section tight bg-ivory">
+        <div class="wrap grid g3">
+          <div class="card white"><p class="cat">WHAT WE WORK WITH</p><h3 style="font-size:18px">SAM.gov, USASpending, SBA small business search and CIDK</h3></div>
+          <div class="card white"><p class="cat">OFFICE</p><h3 style="font-size:18px">9211 Forest Hill Avenue, Suite 200<br />Richmond, VA 23235</h3></div>
+          <div class="card white"><p class="cat">DISCLOSURE</p><p>Vorio is an independent consulting business, not a government agency. Government contracts are not guaranteed.</p></div>
+        </div>
+      </section>
+{cta("Let’s find your way forward.", "Bring your goals and your questions. We will start with what matters to you.")}"""
+pages.append(write("/about", "About Vorio Advisory | Business Development Partner, Richmond VA",
+                   "Vorio Advisory is a business development partner and outsourced proposal team for small firms going after government and commercial work.",
+                   about, "/about", [ORG_LD]))
+
+# ---------------------------------------------------------------- CONTACT
+li = f'<div><p class="eyebrow">LINKEDIN</p><p style="font-size:18px;font-weight:500;margin-top:4px"><a class="link" style="font-size:18px" href="{LINKEDIN_URL}">Vorio Advisory</a></p></div>' if LINKEDIN_URL else ""
+contact = f"""      <section class="section">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / Contact</p>
+          <div class="split form-right">
+            <div style="display:grid;gap:24px;align-content:start">
+              <div><p class="eyebrow">TALK TO US</p><h1 class="page-title" style="margin:16px 0 20px">Let’s find your<br />way forward.</h1>
+              <p class="muted" style="font-size:18px">Book 20 minutes, send us a note, or ask for the free company analysis. A person reads every message.</p></div>
+              <div><p class="eyebrow">EMAIL</p><p style="margin-top:4px"><a class="link" style="font-size:18px" href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+              {li}
+              <div><p class="eyebrow">OFFICE</p><p style="font-size:18px;font-weight:500;margin-top:4px">{e(ADDRESS)}</p></div>
+            </div>
+            {form("Tell us about your business", "New enquiry from vorioadvisory.com (contact)", [NAME, WORK, [("UEI or CAGE code (optional)", "uei_cage", "text", False, ""), ("Phone (optional)", "phone", "tel", False, "tel")]], "Send message", "Received. We will reply within one business day.", message=True)}
+          </div>
+        </div>
+      </section>
+"""
+pages.append(write("/contact", "Contact Vorio Advisory | Book a Consultation",
+                   "Book a consultation with Vorio Advisory, request a free company analysis, or email anass@vorioadvisory.com.",
+                   contact, "/contact"))
+
+# ---------------------------------------------------------------- SERVICES INDEX
+groups = [(REG, "Get ready and get positioned"), (GSA, "Go after it"), (MKT, "Grow and stay visible")]
+dirs = ""
+for g, sub in groups:
+    items = "".join(f'<li><a href="/services/{s["slug"]}">{e(s["name"])} →</a></li>' for s in SERVICES if s["group"] == g)
+    dirs += f'<div class="dir"><p class="cat" style="margin-bottom:8px">{e(sub)}</p><h3>{e(g)}</h3><ul>{items}</ul></div>'
+services = f"""      <section class="section bg-ivory">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / Services</p>
+          {secthead("YOUR FULL SERVICE PATHWAY", "Support for every stage\nof the pursuit.", "From your first SAM.gov registration to thirty proposals a month. Pick where you are, or start with the free company analysis and we will tell you.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          <div class="actions"><a class="btn btn-primary" href="/free-analysis">Get a free company analysis&nbsp;→</a><a class="btn btn-outline" href="/pricing">See the monthly packs</a></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap grid g3">{dirs}</div>
+      </section>
+{cta("Not sure where to start?", "The free company analysis shows which step you are on and what to do next.")}"""
+pages.append(write("/services/index", "Federal Contracting Services: SAM, Certifications, GSA, Proposals | Vorio Advisory",
+                   "SAM registration, 8(a), WOSB, SDVOSB and HUBZone certifications, GSA Schedule, bid proposal development, proposal management and opportunity intelligence.",
+                   services, "/services/"))
+
+# ---------------------------------------------------------------- SERVICE PAGES
+for s in SERVICES:
+    summ = "".join(f"<li>{e(x)}</li>" for x in s["summary"])
+    scope = "".join(f'<div class="card"><p class="n">0{i+1}</p><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(s["scope"]))
+    reqs = "".join(f"<li>{e(r)}</li>" for r in s["reqs"])
+    steps = "".join(f'<div class="card white"><p class="n">0{i+1}</p><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(s["steps"]))
+    related = [x for x in SERVICES if x["group"] == s["group"] and x["slug"] != s["slug"]][:3]
+    rel = "".join(f'<a class="card" href="/services/{x["slug"]}"><p class="cat">{e(x["cat"])}</p><h3>{e(x["name"])}</h3><span class="link">Learn more →</span></a>' for x in related)
+    body = f"""      <section class="section bg-ivory">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / <a href="/services/">Services</a> / {e(s["name"])}</p>
+          <div class="svc-hero">
+            <div>
+              <p class="eyebrow" style="margin-bottom:16px">{e(s["cat"])}</p>
+              <h1>{br(s["headline"])}</h1>
+              <p class="intro">{e(s["intro"])}</p>
+              <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">Discuss your requirements&nbsp;→</a><a class="btn btn-outline" href="/free-analysis">Free company analysis</a></div>
+            </div>
+            <aside class="summary"><p class="eyebrow">{e(s["name"])}</p><h2>A focused starting point.</h2><ul class="ticks" style="margin:0">{summ}</ul><p class="promise">THE MORE YOU GROW, WE GROW.</p></aside>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          {secthead("01 / HOW VORIO HELPS", "Clear scope. Practical support.")}
+          <div class="grid g3">{scope}</div>
+        </div>
+      </section>
+      <section class="section bg-pale">
+        <div class="wrap split">
+          <div>{secthead("02 / IS THIS RIGHT FOR YOU?", "Start with the right fit.", s["fit"])}</div>
+          <div><p class="eyebrow">{e(s["req_head"].upper())}</p><ul class="reqs">{reqs}</ul><p class="caveat">{e(s["caveat"])}</p></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          {secthead("03 / THE WAY FORWARD", "A practical path, step by step.")}
+          <div class="grid g4">{steps}</div>
+        </div>
+      </section>
+      <section class="section" style="padding-top:0">
+        <div class="wrap faq-wrap">
+          <div><p class="eyebrow">04 / YOUR QUESTIONS</p><h2>Know what<br />comes next.</h2><p class="muted">Straight answers before you make a commitment.</p></div>
+          {faq_html(s["faq"])}
+        </div>
+      </section>
+{cta(s["next_h"], s["next_d"])}      <section class="section tight">
+        <div class="wrap">
+          <p class="eyebrow" style="margin-bottom:20px">RELATED SERVICES</p>
+          <div class="grid g3">{rel}</div>
+        </div>
+      </section>
+"""
+    title = s["name"].replace("’", "'")
+    pages.append(write(f"/services/{s['slug']}", f"{title} Help for Small Businesses | Vorio Advisory",
+                       s["intro"][:155].rsplit(" ", 1)[0] + "…", body, "/services/",
+                       [faq_ld(s["faq"]), {"@context": "https://schema.org", "@type": "Service", "name": s["name"],
+                                           "provider": {"@type": "Organization", "name": "Vorio Advisory", "url": SITE + "/"},
+                                           "areaServed": "US", "description": s["intro"]}]))
+
+# ---------------------------------------------------------------- PRIVACY, 404
+privacy = f"""      <section class="section">
+        <div class="wrap" style="max-width:820px">
+          <p class="crumb"><a href="/">Home</a> / Privacy</p>
+          <h1 class="page-title" style="margin-bottom:24px">How we handle what you send.</h1>
+          <div style="display:grid;gap:18px;font-size:17px" class="muted">
+            <p>This site is static. If you write to us, we use the message to reply. We do not sell it.</p>
+            <p>The forms on this site are delivered to Vorio Advisory LLC by email through FormSubmit (formsubmit.co), a form-to-email service. The details you enter are passed through that service to reach us.</p>
+            <p>We keep enquiry details only as long as needed to respond and, if we work together, to do the work. This site does not run advertising pixels.</p>
+            <p>If you want a message removed, write to <a class="link" href="mailto:{EMAIL}">{EMAIL}</a> or to Vorio Advisory LLC, {e(ADDRESS)}.</p>
+          </div>
+        </div>
+      </section>
+"""
+pages.append(write("/privacy", "Privacy | Vorio Advisory", "How Vorio Advisory handles the information you send through this site.", privacy))
+notfound = """      <section class="section">
+        <div class="wrap">
+          <p class="eyebrow">404</p>
+          <h1 class="page-title" style="margin:16px 0 20px">This page is off the map.</h1>
+          <p class="muted" style="font-size:18px;margin-bottom:28px">The page you wanted has moved or never existed.</p>
+          <div class="actions"><a class="btn btn-primary" href="/">Go home&nbsp;→</a><a class="btn btn-outline" href="/services/">All services</a></div>
+        </div>
+      </section>
+"""
+write("/404", "Page not found | Vorio Advisory", "Page not found.", notfound)
+
+# ---------------------------------------------------------------- REDIRECTS for retired pages
+for old, new in [("govcon", "/"), ("commercial", "/services/business-development")]:
+    with open(os.path.join(ROOT, old + ".html"), "w") as f:
+        f.write(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><title>Moved | Vorio Advisory</title>'
+                f'<link rel="canonical" href="{SITE}{new}" /><meta http-equiv="refresh" content="0; url={new}" />'
+                f'<meta name="robots" content="noindex" /></head><body><p>This page has moved to <a href="{new}">{SITE}{new}</a>.</p></body></html>\n')
+
+# ---------------------------------------------------------------- SITEMAP
+urls = "".join(f"  <url><loc>{SITE}{('/' if p == '/index' else p).replace('/index', '/')}</loc></url>\n" for p in pages)
+with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+print(f"Built {len(pages)} pages")

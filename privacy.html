@@ -3,107 +3,77 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Privacy — Vorio Advisory</title>
-    <meta name="description" content="Privacy notice for Vorio Advisory." />
+    <title>Privacy | Vorio Advisory</title>
+    <meta name="description" content="How Vorio Advisory handles the information you send through this site." />
     <link rel="canonical" href="https://vorioadvisory.com/privacy" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://vorioadvisory.com/privacy" />
-    <meta property="og:title" content="Privacy — Vorio Advisory" />
-    <meta property="og:description" content="Privacy notice for Vorio Advisory." />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ProfessionalService",
-        "name": "Vorio Advisory",
-        "url": "https://vorioadvisory.com/",
-        "logo": "https://vorioadvisory.com/assets/vorio-mark.svg",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "9211 Forest Hill Avenue, Suite 200",
-          "addressLocality": "Richmond",
-          "addressRegion": "VA",
-          "postalCode": "23235",
-          "addressCountry": "US"
-        }
-      }
-    </script>
-    <link rel="icon" href="assets/vorio-mark.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Privacy | Vorio Advisory" />
+    <meta property="og:description" content="How Vorio Advisory handles the information you send through this site." />
+    <link rel="icon" href="/assets/v-mark.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/vorio.css" />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="nav">
       <div class="wrap nav-inner">
-        <a class="brand" href="/" aria-label="Vorio home">
-          <img src="assets/vorio-mark.svg" alt="Vorio" />
-          <span>Vorio Advisory</span>
+        <a class="brand" href="/" aria-label="Vorio Advisory home">
+          <img src="/assets/v-mark.svg" alt="" width="36" height="35" />
+          <span class="brand-text"><b>vorio</b><small>ADVISORY</small></span>
         </a>
-        <button class="mobile-toggle" type="button" aria-label="Open menu"><span></span><span></span></button>
-        <nav class="navlinks" aria-label="Primary" id="site-nav">
-          <a href="/services">Services</a>
-          <a href="/govcon">GovCon</a>
-          <a href="/commercial">Commercial</a>
-          <a href="/about">About</a>
-          <a href="/contact">Contact</a>
-          <a class="nav-talk" href="/contact">Talk to us</a>
+        <button class="mobile-toggle" type="button" aria-label="Open menu" aria-controls="site-nav"><span></span><span></span><span></span></button>
+        <nav class="navlinks" id="site-nav" aria-label="Primary">
+          <a href="/services/">Services</a><a href="/pricing">Pricing</a><a href="/partners">Partners</a><a href="/about">About</a><a href="/contact">Contact</a>
+          <a class="btn btn-primary" href="/contact?topic=call#form">Book a consultation&nbsp;→</a>
         </nav>
-        <a class="btn btn-nav" href="/contact">Talk to us</a>
       </div>
     </header>
-
-    <main>
-      <section class="page-hero">
-        <div class="wrap">
-          <p class="kicker">Privacy</p>
-          <h1>How we handle what you send.</h1>
-          <p class="lede">This site is static. If you write to us, we use the message to reply. We do not sell it.</p>
-        </div>
-      </section>
-
-      <section class="section" style="padding-top:0">
-        <div class="wrap" style="max-width:42rem">
-          <p class="muted">The contact form on the <a href="/contact">Contact</a> page goes to Vorio Advisory LLC, 9211 Forest Hill Avenue, Suite 200, Richmond, 23235. We keep inquiry details only as long as needed to respond and, if we work together, to do the work. This site does not run advertising pixels or a marketing database. If you want a message removed, use the <a href="/contact">Contact</a> page or write to that address.</p>
+    <main id="main">
+      <section class="section">
+        <div class="wrap" style="max-width:820px">
+          <p class="crumb"><a href="/">Home</a> / Privacy</p>
+          <h1 class="page-title" style="margin-bottom:24px">How we handle what you send.</h1>
+          <div style="display:grid;gap:18px;font-size:17px" class="muted">
+            <p>This site is static. If you write to us, we use the message to reply. We do not sell it.</p>
+            <p>The forms on this site are delivered to Vorio Advisory LLC by email through FormSubmit (formsubmit.co), a form-to-email service. The details you enter are passed through that service to reach us.</p>
+            <p>We keep enquiry details only as long as needed to respond and, if we work together, to do the work. This site does not run advertising pixels.</p>
+            <p>If you want a message removed, write to <a class="link" href="mailto:anass@vorioadvisory.com">anass@vorioadvisory.com</a> or to Vorio Advisory LLC, 9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235.</p>
+          </div>
         </div>
       </section>
     </main>
-
     <footer class="footer">
       <div class="wrap">
-        <div class="footer-cta">
-          <div class="footer-cta-copy">
-            <h2>You want more work. So do we.</h2>
-            <p class="lockup">The more you grow, we grow.</p>
-          </div>
-          <a class="btn btn-primary" href="/contact">Talk to us</a>
-        </div>
         <div class="footer-grid">
-          <div class="footer-brand">
-            <img class="footer-mark" src="assets/vorio-mark-on-navy.svg" alt="Vorio" />
-            <p>Business development. Commercial and government.</p>
+          <div>
+            <a class="brand" href="/" aria-label="Vorio Advisory home"><img src="/assets/v-mark.svg" alt="" width="36" height="35" /><span class="brand-text"><b>vorio</b><small>ADVISORY</small></span></a>
+            <p class="muted" style="margin-top:18px;max-width:280px">The outsourced proposal team for small federal contractors.</p>
           </div>
-          <div class="footer-col">
-            <p class="footer-label">Navigate</p>
-            <a href="/services">Services</a>
-            <a href="/govcon">GovCon</a>
-            <a href="/commercial">Commercial</a>
-            <a href="/about">About</a>
-            <a href="/contact">Contact</a>
-          </div>
-          <div class="footer-col">
-            <p class="footer-label">Connect</p>
-            <a href="/contact">Talk to us</a>
-            <p class="footer-address">9211 Forest Hill Avenue, Suite 200, Richmond, 23235</p>
-            <a href="/privacy">Privacy</a>
-          </div>
+          <div><p class="lbl">WORK WITH US</p><ul>
+            <li><a href="/pricing">Monthly proposal packs</a></li>
+            <li><a href="/free-analysis">Free company analysis</a></li>
+            <li><a href="/partners">Partnerships</a></li>
+            <li><a href="/services/">All services</a></li></ul></div>
+          <div><p class="lbl">EXPLORE VORIO</p><ul>
+            <li><a href="/about">About Vorio</a></li>
+            <li><a href="/services/sam-registration">SAM registration</a></li>
+            <li><a href="/services/certifications">Certifications</a></li>
+            <li><a href="/services/gsa-schedule">GSA Schedule</a></li></ul></div>
+          <div><p class="lbl">CONTACT</p><ul>
+            <li><a href="mailto:anass@vorioadvisory.com">anass@vorioadvisory.com</a></li>
+            <li><a href="/contact?topic=call#form">Book a consultation →</a></li>
+            <li class="muted">9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235</li></ul></div>
         </div>
-        <div class="footer-bar">
-          <p>© <span data-year>2026</span> Vorio Advisory LLC. All rights reserved.</p>
-          <p>Direction is the north star. The more you grow, we grow.</p>
+        <div class="footer-base">
+          <span class="mono">© <span data-year>2026</span> Vorio Advisory LLC. All rights reserved.</span>
+          <span>Vorio is an independent consulting business, not a government agency. Government contracts are not guaranteed. Registering on SAM.gov is free.</span>
+          <a href="/privacy">Privacy</a>
         </div>
       </div>
     </footer>
-    <script src="assets/site.js"></script>
+    <script src="/assets/site.js" defer></script>
   </body>
 </html>
