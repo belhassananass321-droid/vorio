@@ -23,6 +23,9 @@ PREMIUM_COUNT = None                        # e.g. "60 submissions a month". Non
 PROOF = [("500+", "primes and partners in the Vorio network", "")]
 # Team: (name, role, detail). Section is hidden while empty.
 TEAM = []
+# CEO: name shown in the CEO section signature. None shows the title only.
+CEO_NAME = None
+CEO_NAVY = "Aviation Boatswain’s Mate, U.S. Navy, 2017–2020"
 # --------------------------------------------------------------------------
 
 e = html.escape
@@ -116,6 +119,8 @@ def footer():
 """
 
 def write(path, title, desc, body, active=None, ld=None):
+    for k in ('class="grid ', 'class="packs"', 'class="head"', 'class="faq"', 'class="strip"', 'class="ceo"'):
+        body = body.replace(k, k[:-1] + ' reveal"' if k.endswith('"') else k.replace('grid ', 'grid reveal '))
     out = head(title, desc, path, ld) + nav(active) + body + footer()
     fp = os.path.join(ROOT, (path.strip("/") or "index") + ".html")
     os.makedirs(os.path.dirname(fp), exist_ok=True)
@@ -168,7 +173,7 @@ NAME = [("First name", "first_name", "text", True, "given-name"), ("Last name", 
 WORK = [("Work email", "email", "email", True, "email"), ("Company name", "company", "text", True, "organization")]
 
 def cta(title, body):
-    return f"""      <section class="section dark">
+    return f"""      <section class="section dark gridbg">
         <div class="wrap">
           <p class="eyebrow">LET’S TALK ABOUT YOUR BUSINESS</p>
           <h2 style="font-size:clamp(32px,4.2vw,48px);line-height:1.12;margin:16px 0 18px;max-width:900px">{br(title)}</h2>
@@ -266,44 +271,74 @@ method = [("01", "Qualify", "We check fit, eligibility and capacity before anyon
           ("04", "Win", "Final checks, your approval and signature, then submission on time.")]
 method_html = "".join(f'<div class="card"><p class="n">{n}</p><h3>{t}</h3><p>{e(d)}</p></div>' for n, t, d in method)
 
-home = f"""      <section class="hero">
-        <div class="wrap">
-          <div class="hero-grid">
-            <div>
-              <p class="eyebrow">FEDERAL PROPOSALS &nbsp;/&nbsp; SMALL BUSINESS GOVCON</p>
-              <h1>Direction that<br />wins work.</h1>
-              <p class="sub">The outsourced proposal team for small businesses going after federal contracts.</p>
-              <p class="body">We find the bids you can win, price them with real supplier quotes, and get them submitted. You approve and sign. Our prices are on this site.</p>
-              <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">Book a consultation&nbsp;→</a><a class="btn btn-outline" href="/free-analysis">Get a free company analysis</a></div>
+TICK = ["Veterans Affairs", "Air Force", "Army", "Navy", "Homeland Security", "Interior", "USDA", "GSA", "Health and Human Services", "Transportation"]
+tick = "".join(f"<span>✦ {t.upper()}</span>" for t in TICK)
+ceo_sig = f'<i class="signature">{e(CEO_NAME or "[ Signature ]")}</i>{e(CEO_NAME or "[ Name ]")}<span>Founder &amp; CEO, Vorio Advisory</span>'
+CEO_HTML = f"""      <section class="section bg-ivory" id="ceo">
+        <div class="wrap ceo">
+          <div class="ceo-photos">
+            <figure class="then"><img src="/assets/ceo-navy.jpg" alt="Vorio's CEO in U.S. Navy uniform" width="480" height="640" /><figcaption>THEN · {e(CEO_NAVY.upper())}</figcaption></figure>
+            <figure class="now"><img src="/assets/ceo-now.jpg" alt="Vorio's CEO today" width="400" height="400" /><figcaption>NOW · FOUNDER &amp; CEO</figcaption></figure>
+          </div>
+          <div>
+            <p class="eyebrow">A WORD FROM THE CEO</p>
+            <blockquote>I helped contractors on the carrier deck. I still help them now.</blockquote>
+            <div class="letter">
+              <p>Dear business owner,</p>
+              <p>My first days on an aircraft carrier, as an Aviation Boatswain’s Mate in the U.S. Navy, were also my first time working alongside contractors. The small businesses that kept the ship running came aboard to fix, supply and maintain, and part of my job was helping them get what they needed to do theirs.</p>
+              <p>I noticed something then that I have never forgotten. The firms doing the best work were rarely the ones winning the most contracts. They were too busy doing the job to chase the next bid.</p>
+              <p>That is why I started Vorio. I helped them back then, and I still help them now. Today the help comes earlier: we find the bids worth your time, price them with real supplier quotes, write them and get them in on time. You approve and sign.</p>
+              <p>We put our prices on this website because you should know what you are buying before you call. And we grow when you grow. That is the deal, and it is the only one I would want.</p>
+              <p>If you are good at the work and short on hours, I would like to hear from you.</p>
+              <p>Sincerely,</p>
             </div>
-            <aside class="panel">
-              <p class="eyebrow">FREE COMPANY ANALYSIS</p>
-              <h2>See where you stand before you spend a dollar.</h2>
-              <ul class="ticks">
-                <li>Your SAM.gov record and registration status</li>
-                <li>Certification fit: 8(a), WOSB, SDVOSB, HUBZone</li>
-                <li>NAICS codes and past federal awards</li>
-                <li>Open bids matched to what you do</li>
-                <li>Onboarding onto CIDK with your own pipeline</li>
-              </ul>
-              <a class="btn btn-primary" href="/free-analysis">Get my free analysis&nbsp;→</a>
-            </aside>
-          </div>
-          <div class="roadmap">
-            <div><p class="n">YOUR NEXT CHAPTER</p><h2>Federal opportunity.<br />Within reach.</h2></div>
-            <div><p class="n">01</p><h3>Get ready</h3><p>SAM registration and eligibility</p></div>
-            <div><p class="n">02</p><h3>Get positioned</h3><p>Certifications and GSA Schedule</p></div>
-            <div><p class="n">03</p><h3>Go after it</h3><p>Bids, proposals and submission</p></div>
+            <p class="sig">{ceo_sig}</p>
           </div>
         </div>
       </section>
-      <section class="section tight bg-ivory">
+"""
+PROMISE_HTML = """      <section class="promise-band">
+        <div class="wrap reveal">
+          <img src="/assets/star.svg" alt="" width="26" height="40" />
+          <h2>The more you grow,<br /><em>we grow.</em></h2>
+          <p>VORIO, FROM βόρειος: THE NORTH</p>
+        </div>
+      </section>
+"""
+proof_sec = "" if len(PROOF) < 2 else f"""      <section class="section tight bg-ivory"><div class="wrap"><div class="proof-head"><p class="eyebrow">PROOF, NOT PROMISES</p></div><div class="grid g4">{proof_html()}</div></div></section>
+"""
+home = f"""      <section class="rhero gridbg">
         <div class="wrap">
-          <div class="proof-head"><p class="eyebrow">PROOF, NOT PROMISES</p><p class="muted" style="font-size:14px">Only real numbers, each one you can check.</p></div>
-          <div class="grid g4">{proof_html()}</div>
+          <div>
+            <span class="pill"><i></i>Now taking new clients for spring bid season</span>
+            <h1>Direction that<br /><em>wins work.</em></h1>
+            <p class="body">Your outsourced proposal team for federal contracts. We find the bids you can win, price them with real supplier quotes and get them in on time. You approve and sign.</p>
+            <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">Book a consultation&nbsp;→</a><a class="btn btn-outline-light" href="/free-analysis">Get a free company analysis</a></div>
+            <div class="hstats"><div><b>$8K</b><span>a month for 30 proposals</span></div><div><b>500+</b><span>primes and partners</span></div><div><b>$0</b><span>to start: free analysis</span></div></div>
+          </div>
+          <div class="radar" aria-hidden="true">
+            <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div>
+            <div class="glow"></div><div class="sweep"></div>
+            <img class="star" src="/assets/star-light.svg" alt="" />
+            <div class="blip b1"><small>SDVOSB SET-ASIDE</small><b>VA · Facilities maintenance</b><span>Due in 9 days</span></div>
+            <div class="blip b2"><small>NAICS 561720</small><b>Air Force · Janitorial</b><span>Bid / no-bid: BID</span></div>
+            <div class="blip b3"><small>8(a) SOLE SOURCE</small><b>Army · IT support</b><span>Fit score 86</span></div>
+            <div class="blip b4"><small>WOSB SET-ASIDE</small><b>DHS · Training services</b><span>Quotes in: 3 of 3</span></div>
+            <p class="radar-cap">Illustration of a live pipeline in CIDK</p>
+          </div>
         </div>
       </section>
-      <section class="section">
+      <div class="ticker" aria-label="Agencies where small firms bid"><div class="ticker-track"><span class="lbl">WHERE SMALL FIRMS BID</span>{tick}<span class="lbl">WHERE SMALL FIRMS BID</span>{tick}</div></div>
+      <section>
+        <div class="wrap">
+          <div class="strip">
+            <div><p class="big">01</p><h3>Get ready</h3><p>SAM registration and eligibility, done right the first time.</p></div>
+            <div><p class="big">02</p><h3>Get positioned</h3><p>Certifications and GSA Schedule that open set-aside doors.</p></div>
+            <div><p class="big">03</p><h3>Go after it</h3><p>Bids found, priced with real quotes, written and submitted.</p></div>
+          </div>
+        </div>
+      </section>
+{proof_sec}      <section class="section">
         <div class="wrap">
           {secthead("WHAT WE HELP YOU DO", "Your ambition. Our expertise.", "The right support, whether you are registering for the first time or bidding every week.")}
           <div class="grid g3">{svc_html}</div>
@@ -324,20 +359,20 @@ home = f"""      <section class="hero">
           <p style="margin-top:32px"><a class="btn btn-primary" href="/partners">Become a partner&nbsp;→</a></p>
         </div>
       </section>
-      <section class="section dark">
+      <section class="section dark gridbg">
         <div class="wrap">
           {secthead("THE VORIO METHOD", "Less guesswork.\nMore forward momentum.", "Every pursuit runs the same four steps, and you can see each one in CIDK.")}
           <div class="grid g4">{method_html}</div>
         </div>
       </section>
 {team_html()}
-      <section class="section">
+{CEO_HTML}      <section class="section">
         <div class="wrap faq-wrap">
           <div><p class="eyebrow">GOOD QUESTIONS. CLEAR ANSWERS.</p><h2>Let’s clear<br />a few things up.</h2><a class="link" href="/contact">Have a different question? Let’s talk →</a></div>
           {faq_html(HOME_FAQ)}
         </div>
       </section>
-      <section class="section dark">
+{PROMISE_HTML}      <section class="section dark gridbg">
         <div class="wrap split form-right">
           <div>
             <p class="eyebrow">YOUR NEXT STEP STARTS HERE</p>
@@ -367,7 +402,7 @@ incl = [("01", "Qualify", "We read the solicitation and make a bid/no-bid call w
 other = [("SAM registration and renewals", "Registration itself is free on SAM.gov. We prepare your information and work through validation.", "/services/sam-registration"),
          ("Certifications", "8(a), WOSB / EDWOSB, VOSB / SDVOSB, HUBZone, and MBE, VBE and WBE supplier credentials.", "/services/certifications"),
          ("GSA Multiple Award Schedule", "Readiness review, offer package and planning for life after award.", "/services/gsa-schedule")]
-pricing = f"""      <section class="section bg-ivory">
+pricing = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Pricing</p>
           {secthead("MONTHLY PROPOSAL PACKS", "Your outsourced\nproposal team.", "Thirty compliant proposals a month costs less than one in-house proposal writer. Pick a pack, see the price, start with a pilot.", "h1").replace('<h1>', '<h1 class="page-title">')}
@@ -407,7 +442,7 @@ how = [("01", "Profile", "We review your capabilities, NAICS codes, certificatio
        ("02", "Match", "We find primes in the network that need what you do."),
        ("03", "Introduce", "We make the introduction and prepare your part of the bid."),
        ("04", "Track", "Every pursuit lives in CIDK, so you see where each one stands.")]
-partners = f"""      <section class="section dark">
+partners = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Partners</p>
           {secthead("THE VORIO NETWORK", "Sub work in your state,\nthrough 500+ primes and partners.", "Primes need capable small businesses for their teams. We know who they are and what they need. Partners get the introductions.", "h1").replace('<h1>', '<h1 class="page-title">')}
@@ -443,7 +478,7 @@ fa_items = [("01", "Your SAM.gov record", "Registration status, expiry date, and
             ("03", "Past awards", "What you, and firms like you, have won, from public award records."),
             ("04", "Matched open bids", "Live opportunities that fit your codes, set-asides and capacity."),
             ("05", "CIDK onboarding", "Your own pipeline in CIDK, Vorio’s partner software, with the matched bids loaded.")]
-fa = f"""      <section class="section bg-ivory">
+fa = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Free company analysis</p>
           <div class="split form-right">
@@ -477,7 +512,7 @@ flow = [("01", "Capture", "Bids sourced from SAM.gov and our capture tools, qual
         ("02", "Bid approval", "You decide bid or no-bid on every opportunity."),
         ("03", "Dedicated ops", "Writing, sourcing real supplier quotes and peer QA."),
         ("04", "Submission", "Final compliance check, your signature, on-time submission.")]
-about = f"""      <section class="section dark">
+about = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / About</p>
           {secthead("ABOUT VORIO", "Strategic advice.\nEmbedded execution.", "Vorio is a business development partner for small firms going after government and commercial work. We find the bids worth chasing, run the pursuit, and stay until it is won or lost.", "h1").replace('<h1>', '<h1 class="page-title">')}
@@ -489,7 +524,7 @@ about = f"""      <section class="section dark">
           <div><p class="eyebrow">THE PROMISE</p><p style="font-size:28px;font-weight:500;color:var(--blue);margin:16px 0">The more you grow, we grow.</p><p class="muted">Our packs are priced in the open and our partnerships are built on your growth, not on hours billed.</p></div>
         </div>
       </section>
-{team_html()}
+{CEO_HTML}{team_html()}
       <section class="section">
         <div class="wrap">
           {secthead("HOW A PROPOSAL MOVES", "Capture to submission, with a dedicated team.")}
@@ -510,7 +545,7 @@ pages.append(write("/about", "About Vorio Advisory | Business Development Partne
 
 # ---------------------------------------------------------------- CONTACT
 li = f'<div><p class="eyebrow">LINKEDIN</p><p style="font-size:18px;font-weight:500;margin-top:4px"><a class="link" style="font-size:18px" href="{LINKEDIN_URL}">Vorio Advisory</a></p></div>' if LINKEDIN_URL else ""
-contact = f"""      <section class="section">
+contact = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Contact</p>
           <div class="split form-right">
@@ -536,7 +571,7 @@ dirs = ""
 for g, sub in groups:
     items = "".join(f'<li><a href="/services/{s["slug"]}">{e(s["name"])} →</a></li>' for s in SERVICES if s["group"] == g)
     dirs += f'<div class="dir"><p class="cat" style="margin-bottom:8px">{e(sub)}</p><h3>{e(g)}</h3><ul>{items}</ul></div>'
-services = f"""      <section class="section bg-ivory">
+services = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Services</p>
           {secthead("YOUR FULL SERVICE PATHWAY", "Support for every stage\nof the pursuit.", "From your first SAM.gov registration to thirty proposals a month. Pick where you are, or start with the free company analysis and we will tell you.", "h1").replace('<h1>', '<h1 class="page-title">')}
@@ -559,7 +594,7 @@ for s in SERVICES:
     steps = "".join(f'<div class="card white"><p class="n">0{i+1}</p><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(s["steps"]))
     related = [x for x in SERVICES if x["group"] == s["group"] and x["slug"] != s["slug"]][:3]
     rel = "".join(f'<a class="card" href="/services/{x["slug"]}"><p class="cat">{e(x["cat"])}</p><h3>{e(x["name"])}</h3><span class="link">Learn more →</span></a>' for x in related)
-    body = f"""      <section class="section bg-ivory">
+    body = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / <a href="/services/">Services</a> / {e(s["name"])}</p>
           <div class="svc-hero">
