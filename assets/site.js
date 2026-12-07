@@ -19,4 +19,19 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.targe
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 document.querySelectorAll('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
 const form=document.querySelector('#contact-form');
-if(form){form.addEventListener('submit',e=>{e.preventDefault();const note=form.querySelector('.form-status');if(note){note.hidden=false;}form.reset();})}
+if(form){form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const note=form.querySelector('.form-status');
+  const btn=form.querySelector('button[type="submit"]');
+  const show=(msg)=>{if(note){note.textContent=msg;note.hidden=false;}};
+  if(btn){btn.disabled=true;}
+  try{
+    const res=await fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||String(data.success)==='false')throw new Error('send failed');
+    show('Received. We will come back with a conversation.');
+    form.reset();
+  }catch(err){
+    show('Something went wrong and your message was not sent. Please email anass@vorioadvisory.com.');
+  }finally{if(btn){btn.disabled=false;}}
+})}
