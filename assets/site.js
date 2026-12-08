@@ -89,7 +89,7 @@ if(rm){const line=rm.querySelector('.rm-line'),steps=[...rm.querySelectorAll('.r
       :score>=25?['The foundation is half built.','Finish the basics and you will be able to bid with confidence within weeks, not months.']
       :['You are at the starting line.','Good news: every step from here is clear, and we can do most of the paperwork for you.'];
     res.querySelector('.qr-title').textContent=title;res.querySelector('.qr-text').textContent=text;
-    res.querySelector('.qr-moves').innerHTML=(weak.length?weak:[{q:{fix:'Add volume with a monthly proposal pack',s:'',name:'Monthly proposal packs',price:'from $3,500 / month'}}]).map(w=>'<li><a href="'+(w.q.s?'/services/'+w.q.s:'/pricing')+'"><b>'+w.q.fix+'</b><span>'+w.q.name+' · '+w.q.price+'</span></a></li>').join('');
+    res.querySelector('.qr-moves').innerHTML=(weak.length?weak:[{q:{fix:'Add volume with a monthly proposal pack',s:'',name:'Monthly proposal packs',price:'from $2,500 / month'}}]).map(w=>'<li><a href="'+(w.q.s?'/services/'+w.q.s:'/pricing')+'"><b>'+w.q.fix+'</b><span>'+w.q.name+' · '+w.q.price+'</span></a></li>').join('');
     const pl=res.querySelector('.qr-path');pl.href=start?'/start':'/grow';pl.innerHTML=(start?'See the just-starting roadmap':'See the ready-to-grow roadmap')+'&nbsp;→';
     const f=document.getElementById('quiz-form');if(f){f.querySelector('[name=readiness_score]').value=score+'/100';
       f.querySelector('[name=answers]').value=Q.map((q,k)=>q.t+' → '+q.o[ans[k]][0]).join(' | ');}
