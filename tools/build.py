@@ -7,6 +7,8 @@ Edit the SETTINGS block below for prices, links and proof, then rebuild and comm
 import html, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from services_data import S as SERVICES, REG, GSA, MKT
+from journeys import STAGES, STAGE_OF, PATHS_OF, EXTRAS, JOURNEYS
+SV = {x['slug']: x for x in SERVICES}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://vorioadvisory.com"
@@ -17,8 +19,8 @@ FORM_ACTION = f"https://formsubmit.co/{EMAIL}"
 BOOK_URL = "/contact?topic=call#form"      # swap for the Google Calendar booking link when it exists
 LINKEDIN_URL = ""                           # company LinkedIn URL; hidden while empty
 ADDRESS = "9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235"
-STARTER_PRICE = None                        # e.g. "$3,500". None shows "Price on request"
-PREMIUM_COUNT = None                        # e.g. "60 submissions a month". None shows a neutral line
+STARTER_PRICE = "$3,500"                       # e.g. "$3,500". None shows "Price on request"
+PREMIUM_COUNT = "60 submissions a month"                       # e.g. "60 submissions a month". None shows a neutral line
 # Proof: only real, client-approved facts. Each item: (value, label, link or "")
 PROOF = [("500+", "primes and partners in the Vorio network", "")]
 # Team: (name, role, detail). Section is hidden while empty.
@@ -26,6 +28,38 @@ TEAM = []
 # CEO: name shown in the CEO section signature. None shows the title only.
 CEO_NAME = "Elijah Stolarski"
 CEO_NAVY = "Aviation Boatswain’s Mate, U.S. Navy, 2017–2020"
+# Service prices approved by Boss on 2026-12-08: slug -> (price, unit, note)
+PRICES = {
+    "sam-registration": ("$495", "one-time", "Includes your SBA DSBS profile. Renewals $295, free on any monthly pack."),
+    "naics-dsbs": ("$295", "one-time", "Free with SAM registration."),
+    "certifications": ("Free", "path review", "Part of the free company analysis. Each application is priced on its own page."),
+    "vosb-sdvosb": ("$695", "one-time", "SBA charges no fee for VetCert."),
+    "wosb-edwosb": ("$695", "one-time", "SBA charges no fee for WOSB or EDWOSB."),
+    "hubzone": ("$895", "one-time", "SBA charges no fee for HUBZone."),
+    "8a-business-development": ("$3,500", "one-time", "Includes the disadvantage narrative and a tax and financial review. SBA charges no fee."),
+    "minority-business-enterprise": ("$750", "+ certifier fee", "The certifying body’s own fee is passed through at cost."),
+    "veteran-business-enterprise": ("$750", "+ certifier fee", "The certifying body’s own fee is passed through at cost."),
+    "womens-business-enterprise": ("$750", "+ certifier fee", "The certifying body’s own fee is passed through at cost."),
+    "cmmc-readiness": ("$4,950", "gap assessment", "Level 2 gap assessment and action plan. Technical fixes are quoted separately."),
+    "capability-statements": ("$495", "one-time", "Includes a NAICS check and two rounds of revisions."),
+    "past-performance": ("$750", "one-time", "Up to five write-ups and a reference plan."),
+    "website-development": ("$3,500", "one-time", "Five pages built for federal buyers."),
+    "supplier-diversity": ("$1,250", "one-time", "Setup on the supplier portals of the corporate buyers you target."),
+    "email-marketing": ("$995", "/ month", "Steady outreach to buyers and primes."),
+    "opportunity-intelligence": ("$495", "/ month", "A weekly list of vetted bids with a bid or no-bid call. Included in every proposal pack."),
+    "bid-proposal-development": ("$3,500", "/ month and up", "Monthly packs of 10, 30 or 60 submissions. No per-proposal pricing."),
+    "proposal-management": ("$3,500", "/ month and up", "Monthly packs of 10, 30 or 60 submissions. No per-proposal pricing."),
+    "sbir-sttr": ("$9,500", "Phase I", "Phase II: $14,500. No success fee."),
+    "gsa-schedule": ("$11,500", "in 3 payments", "Paid at start, at submission and at award. Upkeep after award: $750 a month."),
+    "teaming-agreements": ("$795", "per agreement", "Partner search and work split included. Never a percentage of your contract."),
+    "contract-management": ("$1,500", "/ month per contract", "Deliverables, modifications, invoicing and option years."),
+    "business-development": ("$3,500", "/ month", "An embedded business development lead for your pursuits."),
+}
+BUNDLES = [
+    ("LAUNCH", "$1,495", "$190", "For firms just starting out.", ["SAM registration and DSBS profile", "WOSB or SDVOSB certification", "Capability statement", "Free CIDK onboarding"], "launch"),
+    ("8(a) LAUNCH", "$3,995", "$495", "For firms going after 8(a) status.", ["SAM registration and DSBS profile", "8(a) application with narrative", "Capability statement", "Free CIDK onboarding"], "8a-launch"),
+    ("GROWTH", "$19,500", "$2,500", "For firms ready to scale.", ["GSA Multiple Award Schedule", "Then 3 months of the Starter pack", "30 proposals over the 3 months", "Opportunity intelligence included"], "growth"),
+]
 # --------------------------------------------------------------------------
 
 e = html.escape
@@ -62,9 +96,25 @@ def head(title, desc, path, ld=None):
     <a class="skip" href="#main">Skip to content</a>
 """
 
+def mega():
+    cols = ""
+    for k in ("start", "grow"):
+        j = JOURNEYS[k]
+        li = "".join(f'<li><a href="{j["path"]}#step-{i+1}"><b>0{i+1}</b>{e(st[0])}</a></li>' for i, st in enumerate(j["steps"]))
+        cols += f'<div class="mega-col"><p class="eyebrow">{e(j["label"])}</p><ol>{li}</ol><a class="mega-go" href="{j["path"]}">See the full roadmap →</a></div>'
+    cols += ('<div class="mega-col mega-shop"><p class="eyebrow">The one shop</p><ul>'
+             f'<li><a href="/services/">All {len(SERVICES)} services</a></li><li><a href="/free-analysis">Free company analysis</a></li>'
+             '<li><a href="/pricing">Monthly proposal packs</a></li><li><a href="/partners">Partner network</a></li></ul></div>')
+    return f'<div class="mega"><div class="mega-in">{cols}</div></div>'
+
 def nav(active):
-    links = "".join(
-        f'<a href="{h}"' + (' aria-current="page"' if h == active else "") + f">{t}</a>" for h, t in NAV)
+    def one(h, t):
+        cur = ' aria-current="page"' if h == active else ""
+        if h == "/services/":
+            return (f'<div class="has-mega"><a href="{h}"{cur} aria-haspopup="true">{t}<i class="caret"></i></a>{mega()}</div>'
+                    '<a class="m-only" href="/start">Just starting out</a><a class="m-only" href="/grow">Ready to grow</a>')
+        return f'<a href="{h}"{cur}>{t}</a>'
+    links = "".join(one(h, t) for h, t in NAV)
     return f"""    <header class="nav">
       <div class="wrap nav-inner">
         <a class="brand" href="/" aria-label="Vorio Advisory home">
@@ -142,7 +192,9 @@ def faq_ld(items):
 
 HELP = [("call", "A 20-minute consultation"), ("analysis", "Free company analysis"), ("starter", "Starter pack"),
         ("team", "Team pack ($6,000 pilot)"), ("premium", "Premium pack"), ("partner", "Partnership"),
+        ("launch", "Launch bundle ($1,495)"), ("8a-launch", "8(a) Launch bundle ($3,995)"), ("growth", "Growth bundle ($19,500)"),
         ("registration", "SAM registration"), ("certification", "Certifications"), ("gsa", "GSA Schedule"),
+        ("cmmc", "CMMC readiness"), ("sbir", "SBIR / STTR"), ("contract", "Contract management"),
         ("other", "Something else")]
 
 def form(title, subject, fields, button, ok, select=True, message=False, form_id="form", dark=False):
@@ -188,13 +240,13 @@ def packs_html():
     prem = PREMIUM_COUNT or "Volume agreed with you"
     rows = [
         ("STARTER", starter, "10 submissions a month", "For firms that bid a few times a month.",
-         ["Bid sourcing and bid/no-bid calls", "Compliance matrix for every bid", "Writing, pricing and submission prep", "Your pipeline in CIDK"],
+         ["Bid sourcing and bid/no-bid calls", "Compliance matrix for every bid", "Writing, pricing and submission prep", "Free SAM renewal and CIDK onboarding"],
          False, "starter", "Talk about Starter"),
         ("TEAM", "$8,000", "30 proposals a month", "The core retainer for firms that want volume. Your first month runs as a $6,000 pilot.",
          ["Everything in Starter", "Pricing with real supplier quotes", "Weekly pipeline review", "A named proposal lead"],
          True, "team", "Start the $6,000 pilot"),
         ("PREMIUM", "$14,000", prem, "For high volume and larger, multi-volume proposals.",
-         ["Everything in Team", "Multi-volume and larger bids", "Teaming and sub coordination", "Priority turnaround"],
+         ["Everything in Team", "A dedicated proposal manager", "Multi-volume and larger bids", "Teaming and sub coordination", "Priority turnaround"],
          False, "premium", "Talk about Premium"),
     ]
     out = []
@@ -289,6 +341,27 @@ def feed_html():
 
 pages = []
 
+def paths_html():
+    cards = ""
+    for n, k in enumerate(("start", "grow")):
+        j = JOURNEYS[k]
+        li = "".join(f"<li><span>0{i+1}</span>{e(st[0])}</li>" for i, st in enumerate(j["steps"]))
+        cards += f"""<a class="path p-{k}" href="{j['path']}">
+              <span class="path-tag">PATH {'AB'[n]}</span>
+              <h3>{e(j['label'])}</h3>
+              <p class="path-who">“{e(j['short'])}.”</p>
+              <ol class="path-steps">{li}</ol>
+              <span class="path-go">See your roadmap <i>→</i></span>
+            </a>"""
+    return f"""      <section class="section paths-sec">
+        <div class="wrap">
+          {secthead("WHERE ARE YOU TODAY?", "Pick your path.\nWe handle the rest.", "Registering for the first time or bidding every week, every service you need is under one roof, in the order you need it.")}
+          <div class="paths">{cards}</div>
+        </div>
+      </section>
+"""
+PATHS_HTML = paths_html()
+
 # ---------------------------------------------------------------- HOME
 svc_cards = [
     ("01", "Build your foundation", "SAM registration", "Registration, updates and renewals with a clear view of what is required.", "/services/sam-registration", "Explore registration"),
@@ -366,16 +439,7 @@ home = f"""      <section class="rhero gridbg">
         </div>
       </section>
       <div class="ticker" aria-label="Agencies where small firms bid"><div class="ticker-track"><span class="lbl">WHERE SMALL FIRMS BID</span>{tick}<span class="lbl">WHERE SMALL FIRMS BID</span>{tick}</div></div>
-      <section>
-        <div class="wrap">
-          <div class="strip">
-            <div><p class="big">01</p><h3>Get ready</h3><p>SAM registration and eligibility, done right the first time.</p></div>
-            <div><p class="big">02</p><h3>Get positioned</h3><p>Certifications and GSA Schedule that open set-aside doors.</p></div>
-            <div><p class="big">03</p><h3>Go after it</h3><p>Bids found, priced with real quotes, written and submitted.</p></div>
-          </div>
-        </div>
-      </section>
-{proof_sec}      <section class="section">
+{PATHS_HTML}{proof_sec}      <section class="section">
         <div class="wrap">
           {secthead("WHAT WE HELP YOU DO", "Your ambition. Our expertise.", "The right support, whether you are registering for the first time or bidding every week.")}
           <div class="grid g3">{svc_html}</div>
@@ -437,11 +501,29 @@ pages.append(write("/index", "Federal Proposal Team for Small Businesses | Vorio
                    home, "/", [ORG_LD, faq_ld(HOME_FAQ)]))
 
 # ---------------------------------------------------------------- PRICING
+def bundles_html():
+    out = ""
+    for tier, price, save, desc, feats, topic in BUNDLES:
+        ticks = "".join(f"<li>{e(f)}</li>" for f in feats)
+        out += f"""<div class="pack"><p class="tier">{e(tier)}<span class="tag save">SAVE {save}</span></p><div class="price"><b>{price}</b><span>one price</span></div>
+              <p class="desc">{e(desc)}</p><hr /><ul class="ticks check">{ticks}</ul>
+              <a class="btn btn-outline" href="/contact?topic={topic}#form">Start the {e(tier.title() if tier != "8(a) LAUNCH" else "8(a) Launch")} bundle&nbsp;→</a></div>"""
+    return out
+
+def pricelist_html():
+    out = ""
+    for key, num, name, line in STAGES:
+        rows = "".join(f'<a class="pl-row" href="/services/{x["slug"]}"><span>{e(x["name"])}</span><b>{e(PRICES[x["slug"]][0])}<small>{e(PRICES[x["slug"]][1])}</small></b></a>'
+                       for x in SERVICES if STAGE_OF[x["slug"]] == key)
+        out += f'<div class="pl-col"><p class="n">{num}</p><h3>{e(name)}</h3>{rows}</div>'
+    return out
+
 PRICING_FAQ = [
     ("What counts as a submission?", "One complete response to one solicitation, prepared to the bid’s instructions and handed to you for approval and signature."),
     ("What happens in the $6,000 pilot month?", "You get the Team pack at a lower first-month price, so you can see the work before committing to the full monthly rate."),
     ("Who approves pricing and submits?", "You do. We build the pricing from real supplier quotes; your authorized team approves, signs and submits."),
-    ("Is registration or certification work included?", "It is quoted separately after your free company analysis, or folded into a pack when it makes sense."),
+    ("Is registration or certification work included?", "Every pack includes free SAM renewal, opportunity intelligence and CIDK onboarding. Other services have fixed prices listed on this page, and the bundles save money when you need several."),
+    ("Do you ever take a percentage of my contract?", "No. Every price is a fixed fee or a monthly rate. No success fees, no percentages."),
 ]
 incl = [("01", "Qualify", "We read the solicitation and make a bid/no-bid call with you."),
         ("02", "Map", "Instructions and evaluation factors become a compliance matrix."),
@@ -453,7 +535,7 @@ other = [("SAM registration and renewals", "Registration itself is free on SAM.g
 pricing = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Pricing</p>
-          {secthead("MONTHLY PROPOSAL PACKS", "Your outsourced\nproposal team.", "Thirty compliant proposals a month costs less than one in-house proposal writer. Pick a pack, see the price, start with a pilot.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          {secthead("PRICING", "Every price.\nOn the page.", "Monthly proposal packs, bundles and every GovCon service from A to Z, with fixed prices. No success fees and no percentages.", "h1").replace('<h1>', '<h1 class="page-title">')}
         </div>
       </section>
       <section class="section">
@@ -467,8 +549,14 @@ pricing = f"""      <section class="pagehero gridbg">
       </section>
       <section class="section bg-ivory">
         <div class="wrap">
-          {secthead("QUOTED SEPARATELY", "Registration, certification and GSA.", "These are one-off projects. We quote them after the free company analysis, or fold them into a pack.")}
-          <div class="grid g3">{''.join(f'<a class="card white" href="{h}"><h3>{e(t)}</h3><p>{e(d)}</p><span class="link">Learn more →</span></a>' for t, d, h in other)}</div>
+          {secthead("BUNDLES", "Need several? Save with a bundle.", "The services most firms buy together, at one price.")}
+          <div class="packs bundles">{bundles_html()}</div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          {secthead("EVERY SERVICE, PRICED", "GovCon from A to Z.\nEvery price on the page.", "Fixed fees and monthly rates. Government fees are free where the government charges nothing, and we say so.")}
+          <div class="pricelist reveal">{pricelist_html()}</div>
         </div>
       </section>
       <section class="section">
@@ -479,7 +567,7 @@ pricing = f"""      <section class="pagehero gridbg">
       </section>
 {cta("Not sure which pack fits?", "Start with the free company analysis. It shows how many bids you could be going after each month.")}"""
 pages.append(write("/pricing", "Federal Proposal Writing Prices: Monthly Packs | Vorio Advisory",
-                   "Monthly proposal packs for small federal contractors. Team: 30 proposals a month for $8,000, with a $6,000 pilot month. Premium: $14,000 a month.",
+                   "Every Vorio price on one page. Proposal packs from $3,500 a month, SAM registration $495, certifications from $695, GSA Schedule $11,500, and bundles from $1,495.",
                    pricing, "/pricing", [faq_ld(PRICING_FAQ)]))
 
 # ---------------------------------------------------------------- PARTNERS
@@ -614,23 +702,28 @@ pages.append(write("/contact", "Contact Vorio Advisory | Book a Consultation",
                    "Book a consultation with Vorio Advisory, request a free company analysis, or email anass@vorioadvisory.com.",
                    contact, "/contact"))
 
-# ---------------------------------------------------------------- SERVICES INDEX
-groups = [(REG, "Get ready and get positioned"), (GSA, "Go after it"), (MKT, "Grow and stay visible")]
-dirs = ""
-for g, sub in groups:
-    items = "".join(f'<li><a href="/services/{s["slug"]}">{e(s["name"])} →</a></li>' for s in SERVICES if s["group"] == g)
-    dirs += f'<div class="dir"><p class="cat" style="margin-bottom:8px">{e(sub)}</p><h3>{e(g)}</h3><ul>{items}</ul></div>'
+# ---------------------------------------------------------------- SERVICES INDEX (lifecycle map)
+cols = ""
+for key, num, name, line in STAGES:
+    items = "".join(f'<a class="lm-item" data-paths="{PATHS_OF[x["slug"]]}" href="/services/{x["slug"]}"><span>{e(x["name"])}<small>{e(PRICES[x["slug"]][0])} {e(PRICES[x["slug"]][1])}</small></span><i>→</i></a>'
+                    for x in SERVICES if STAGE_OF[x["slug"]] == key)
+    items += "".join(f'<a class="lm-item x" data-paths="{pp}" href="{h}">{e(nm)}<i>→</i></a>' for nm, h, st, pp in EXTRAS if st == key)
+    cols += f'<div class="lm-col"><div class="lm-head"><span class="lm-dot"></span><p class="n">{num}</p><h3>{e(name)}</h3><p>{e(line)}</p></div>{items}</div>'
 services = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Services</p>
-          {secthead("YOUR FULL SERVICE PATHWAY", "Support for every stage\nof the pursuit.", "From your first SAM.gov registration to thirty proposals a month. Pick where you are, or start with the free company analysis and we will tell you.", "h1").replace('<h1>', '<h1 class="page-title">')}
-          <div class="actions"><a class="btn btn-primary" href="/free-analysis">Get a free company analysis&nbsp;→</a><a class="btn btn-outline" href="/pricing">See the monthly packs</a></div>
+          {secthead("THE GOVCON ONE-STOP SHOP", "Everything you need\nto win federal work.", "Registration, certifications, marketing, bids, proposals, GSA and teaming. One team that knows your business at every stage, instead of five vendors who each know a piece.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          <div class="actions"><a class="btn btn-primary" href="/start">I’m just starting out&nbsp;→</a><a class="btn btn-outline" href="/grow">I already bid and want to grow&nbsp;→</a></div>
         </div>
       </section>
       <section class="section">
-        <div class="wrap grid g3">{dirs}</div>
+        <div class="wrap">
+          <div class="lm-bar"><p class="eyebrow">{len(SERVICES)} SERVICES · 5 STAGES · ONE TEAM</p>
+            <div class="lm-filters" role="group" aria-label="Show services for"><button type="button" data-f="all" aria-pressed="true">Everything</button><button type="button" data-f="start" aria-pressed="false">Just starting out</button><button type="button" data-f="grow" aria-pressed="false">Ready to grow</button></div></div>
+          <div class="lifemap reveal" data-filter="all"><div class="lm-line"><span></span></div>{cols}</div>
+        </div>
       </section>
-{cta("Not sure where to start?", "The free company analysis shows which step you are on and what to do next.")}"""
+{cta("Not sure where to start?", "The free company analysis shows which stage you are at and what to do next. It costs nothing.")}"""
 pages.append(write("/services/index", "Federal Contracting Services: SAM, Certifications, GSA, Proposals | Vorio Advisory",
                    "SAM registration, 8(a), WOSB, SDVOSB and HUBZone certifications, GSA Schedule, bid proposal development, proposal management and opportunity intelligence.",
                    services, "/services/"))
@@ -643,6 +736,14 @@ for s in SERVICES:
     steps = "".join(f'<div class="card white"><p class="n">0{i+1}</p><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(s["steps"]))
     related = [x for x in SERVICES if x["group"] == s["group"] and x["slug"] != s["slug"]][:3]
     rel = "".join(f'<a class="card" href="/services/{x["slug"]}"><p class="cat">{e(x["cat"])}</p><h3>{e(x["name"])}</h3><span class="link">Learn more →</span></a>' for x in related)
+    st = STAGE_OF[s["slug"]]; si = [k for k, *_ in STAGES].index(st)
+    steps_bar = "".join(f'<li class="{"done" if n < si else "cur" if n == si else ""}"><b>{num}</b>{e(nm)}</li>' for n, (k, num, nm, _) in enumerate(STAGES))
+    if si + 1 < len(STAGES):
+        nk, _, nn, _ = STAGES[si + 1]; nx = next(x for x in SERVICES if STAGE_OF[x["slug"]] == nk)
+        nxt = f'<a class="link" href="/services/{nx["slug"]}">Next stage · {e(nn)}: {e(nx["name"])} →</a>'
+    else:
+        nxt = '<a class="link" href="/partners">Next · Team up through the partner network →</a>'
+    yah = f'<div class="yah"><div class="wrap"><p class="eyebrow">WHERE THIS FITS</p><ol>{steps_bar}</ol>{nxt}</div></div>\n'
     body = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / <a href="/services/">Services</a> / {e(s["name"])}</p>
@@ -653,11 +754,11 @@ for s in SERVICES:
               <p class="intro">{e(s["intro"])}</p>
               <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">Discuss your requirements&nbsp;→</a><a class="btn btn-outline" href="/free-analysis">Free company analysis</a></div>
             </div>
-            <aside class="summary"><p class="eyebrow">{e(s["name"])}</p><h2>A focused starting point.</h2><ul class="ticks" style="margin:0">{summ}</ul><p class="promise">THE MORE YOU GROW, WE GROW.</p></aside>
+            <aside class="summary"><p class="eyebrow">{e(s["name"])}</p><div class="svc-price"><b>{e(PRICES[s["slug"]][0])}</b><span>{e(PRICES[s["slug"]][1])}</span></div><p class="svc-pnote">{e(PRICES[s["slug"]][2])}</p><ul class="ticks" style="margin:0">{summ}</ul><p class="promise">THE MORE YOU GROW, WE GROW.</p></aside>
           </div>
         </div>
       </section>
-      <section class="section">
+{yah}      <section class="section">
         <div class="wrap">
           {secthead("01 / HOW VORIO HELPS", "Clear scope. Practical support.")}
           <div class="grid g3">{scope}</div>
@@ -694,6 +795,34 @@ for s in SERVICES:
                        [faq_ld(s["faq"]), {"@context": "https://schema.org", "@type": "Service", "name": s["name"],
                                            "provider": {"@type": "Organization", "name": "Vorio Advisory", "url": SITE + "/"},
                                            "areaServed": "US", "description": s["intro"]}]))
+
+# ---------------------------------------------------------------- JOURNEYS
+for k, other in (("start", "grow"), ("grow", "start")):
+    j, o = JOURNEYS[k], JOURNEYS[other]
+    rm = ""
+    for i, (t, why, items) in enumerate(j["steps"]):
+        chips = ""
+        for it in items:
+            if isinstance(it, tuple):
+                chips += f'<a class="chip x" href="{it[1]}">{e(it[0])} →</a>'
+            else:
+                chips += f'<a class="chip" href="/services/{it}">{e(SV[it]["name"])} →</a>'
+        rm += f'<li class="rm-step" id="step-{i+1}"><div class="rm-num">0{i+1}</div><div class="rm-body"><p class="eyebrow">STEP 0{i+1}</p><h2>{e(t)}</h2><p>{e(why)}</p><div class="chips">{chips}</div></div></li>'
+    body = f"""      <section class="pagehero gridbg">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / <a href="/services/">Services</a> / {e(j["label"])}</p>
+          {secthead("PATH " + ("A" if k == "start" else "B") + " · " + j["label"].upper(), j["title"], j["lede"], "h1").replace('<h1>', '<h1 class="page-title">')}
+          <div class="actions"><a class="btn btn-primary" href="/free-analysis">Get a free company analysis&nbsp;→</a><a class="btn btn-outline" href="{o["path"]}">Not you? {e(o["label"])} →</a></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          <ol class="jmap"><li class="rm-line" aria-hidden="true"><span></span></li>{rm}</ol>
+        </div>
+      </section>
+{PROMISE_HTML}{cta("Ready for step one?", "Book a call or start with the free company analysis. We will tell you exactly where you are on this path.")}"""
+    pages.append(write(j["path"], ("Start Government Contracting: Step-by-Step Roadmap" if k == "start" else "Grow Your Federal Contracting Business: Roadmap") + " | Vorio Advisory",
+                       j["lede"][:155], body, "/services/"))
 
 # ---------------------------------------------------------------- PRIVACY, 404
 privacy = f"""      <section class="section">

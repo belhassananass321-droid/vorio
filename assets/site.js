@@ -57,3 +57,16 @@ if(!reduce)document.querySelectorAll('.dark,.pagehero,.rhero').forEach(sec=>{for
 // Nav shadow on scroll
 const navEl=document.querySelector('.nav');
 if(navEl)window.addEventListener('scroll',()=>navEl.classList.toggle('scrolled',scrollY>8),{passive:true});
+// Services hub filter (Everything / Just starting / Ready to grow)
+document.querySelectorAll('.lm-filters button').forEach(b=>b.addEventListener('click',()=>{
+  const map=document.querySelector('.lifemap');if(!map)return;map.dataset.filter=b.dataset.f;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));}));
+const qf=new URLSearchParams(location.search).get('path');
+if(qf){const b=document.querySelector('.lm-filters button[data-f="'+qf+'"]');if(b)b.click();}
+// Journey roadmap: fill the line and light up steps as you scroll
+const rm=document.querySelector('.jmap');
+if(rm){const line=rm.querySelector('.rm-line'),steps=[...rm.querySelectorAll('.rm-step')];
+  const upd=()=>{const r=rm.getBoundingClientRect(),mid=innerHeight*.6;
+    line.style.setProperty('--p',Math.max(0,Math.min(1,(mid-r.top)/r.height)));
+    steps.forEach(s=>s.classList.toggle('on',reduce||s.getBoundingClientRect().top<mid));};
+  upd();addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);}
