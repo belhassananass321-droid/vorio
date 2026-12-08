@@ -104,7 +104,7 @@ def mega():
         cols += f'<div class="mega-col"><p class="eyebrow">{e(j["label"])}</p><ol>{li}</ol><a class="mega-go" href="{j["path"]}">See the full roadmap →</a></div>'
     cols += ('<div class="mega-col mega-shop"><p class="eyebrow">The one shop</p><ul>'
              f'<li><a href="/services/">All {len(SERVICES)} services</a></li><li><a href="/free-analysis">Free company analysis</a></li>'
-             '<li><a href="/pricing">Monthly proposal packs</a></li><li><a href="/partners">Partner network</a></li></ul></div>')
+             '<li><a href="/pricing">Prices and bundles</a></li><li><a href="/partners">Partner network</a></li><li><a href="/readiness">Readiness Score quiz</a></li><li><a href="/free-tools">Free tools</a></li></ul></div>')
     return f'<div class="mega"><div class="mega-in">{cols}</div></div>'
 
 def nav(active):
@@ -145,7 +145,9 @@ def footer():
             <li><a href="/pricing">Monthly proposal packs</a></li>
             <li><a href="/free-analysis">Free company analysis</a></li>
             <li><a href="/partners">Partnerships</a></li>
-            <li><a href="/services/">All services</a></li></ul></div>
+            <li><a href="/services/">All services</a></li>
+            <li><a href="/readiness">Readiness Score quiz</a></li>
+            <li><a href="/free-tools">Free GovCon tools</a></li></ul></div>
           <div><p class="lbl">EXPLORE VORIO</p><ul>
             <li><a href="/about">About Vorio</a></li>
             <li><a href="/services/sam-registration">SAM registration</a></li>
@@ -362,7 +364,14 @@ def paths_html():
         </div>
       </section>
 """
-PATHS_HTML = paths_html()
+PATHS_HTML = paths_html() + """      <section class="quiz-band">
+        <div class="wrap">
+          <div class="qb-dial" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"/><circle cx="60" cy="60" r="50" class="qb-fill"/></svg><b>?</b></div>
+          <div><p class="eyebrow">FREE · 2 MINUTES</p><h2>Not sure which path? Get your GovCon Readiness Score.</h2></div>
+          <a class="btn btn-primary" href="/readiness">Take the quiz&nbsp;→</a>
+        </div>
+      </section>
+"""
 
 # ---------------------------------------------------------------- HOME
 svc_cards = [
@@ -826,6 +835,142 @@ for k, other in (("start", "grow"), ("grow", "start")):
 {PROMISE_HTML}{cta("Ready for step one?", "Book a call or start with the free company analysis. We will tell you exactly where you are on this path.")}"""
     pages.append(write(j["path"], ("Start Government Contracting: Step-by-Step Roadmap" if k == "start" else "Grow Your Federal Contracting Business: Roadmap") + " | Vorio Advisory",
                        j["lede"][:155], body, "/services/"))
+
+# ---------------------------------------------------------------- FREE TOOLS: READINESS SCORE
+QUIZ = [
+    ("Is your SAM.gov registration active?", [("Yes, it is active", 10), ("Expired or still in progress", 4), ("No, not yet", 0)], "sam-registration", "Get your SAM.gov registration active"),
+    ("Have you picked your NAICS codes and filled in your SBA (DSBS) profile?", [("Yes, both are done", 10), ("Partly", 5), ("No / not sure", 0)], "naics-dsbs", "Choose your NAICS codes and build your DSBS profile"),
+    ("Do you hold a small business certification (8(a), WOSB, SDVOSB or HUBZone)?", [("Yes", 10), ("We are applying", 5), ("No / not sure which fits", 0)], "certifications", "Find the certifications you qualify for"),
+    ("Do you have a capability statement?", [("Yes, and it is up to date", 10), ("Yes, but it is old", 5), ("No", 0)], "capability-statements", "Write a capability statement buyers read in a minute"),
+    ("Is your past performance written up (federal, state, local or commercial work)?", [("Yes, ready to drop into a bid", 10), ("We have the work, nothing written", 5), ("We have no relevant work yet", 0)], "past-performance", "Turn your past work into scored past performance"),
+    ("How do you find bids today?", [("A vetted list every week", 10), ("We check SAM.gov now and then", 5), ("We do not look yet", 0)], "opportunity-intelligence", "Get a weekly list of bids worth your time"),
+    ("How many federal proposals did you submit in the last 12 months?", [("10 or more", 10), ("1 to 9", 5), ("None", 0)], "bid-proposal-development", "Start submitting proposals every month"),
+    ("Who writes your proposals?", [("A dedicated proposal team", 10), ("The owner, on nights and weekends", 3), ("No one yet", 0)], "proposal-management", "Get a proposal team without hiring one"),
+    ("Are you on a contract vehicle such as a GSA Schedule?", [("Yes", 10), ("We are considering it", 4), ("No", 0)], "gsa-schedule", "Get on the GSA Multiple Award Schedule"),
+    ("Do you work with primes or teaming partners?", [("Yes, regularly", 10), ("One or two, now and then", 5), ("Not yet", 0)], "teaming-agreements", "Team with primes from the Vorio network"),
+]
+quiz_json = json.dumps({"q": [{"t": q, "o": [[a, v] for a, v in opts], "s": slug, "fix": fix, "name": SV[slug]["name"],
+                               "price": PRICES[slug][0] + " " + PRICES[slug][1]} for q, opts, slug, fix in QUIZ]}, ensure_ascii=False).replace("</", "<\\/")
+quiz_form = form("Email me my roadmap", "Readiness Score from vorioadvisory.com", [NAME, WORK], "Send my roadmap",
+                 "Received. Your roadmap is on its way within one business day.", select=False, form_id="quiz-form").replace(
+    '<input type="hidden" name="_captcha" value="false" />',
+    '<input type="hidden" name="_captcha" value="false" /><input type="hidden" name="readiness_score" value="" /><input type="hidden" name="answers" value="" />')
+readiness = f"""      <section class="pagehero gridbg quiz-hero">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / <a href="/free-tools">Free tools</a> / Readiness Score</p>
+          {secthead("FREE · 2 MINUTES · 10 QUESTIONS", "How ready are you\nto win federal work?", "Answer ten quick questions. Get a score out of 100, the path you are on and the three moves that will make the biggest difference.", "h1").replace('<h1>', '<h1 class="page-title">')}
+        </div>
+      </section>
+      <section class="section quiz-sec">
+        <div class="wrap">
+          <div class="quiz" id="quiz">
+            <div class="quiz-top"><span class="quiz-count mono">QUESTION <b>1</b> OF {len(QUIZ)}</span><div class="quiz-bar"><span></span></div></div>
+            <div class="quiz-stage" aria-live="polite"></div>
+            <div class="quiz-nav"><button type="button" class="btn btn-outline quiz-back" hidden>← Back</button></div>
+          </div>
+          <div class="quiz-result" id="quiz-result" hidden>
+            <div class="qr-score">
+              <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" class="qr-track"/><circle cx="100" cy="100" r="86" class="qr-fill"/></svg>
+              <div class="qr-num"><b>0</b><span>/ 100</span></div>
+            </div>
+            <div class="qr-body">
+              <p class="eyebrow">YOUR GOVCON READINESS SCORE</p>
+              <h2 class="qr-title"></h2>
+              <p class="qr-text"></p>
+              <p class="eyebrow" style="margin-top:26px">YOUR THREE NEXT MOVES</p>
+              <ol class="qr-moves"></ol>
+              <div class="actions"><a class="btn btn-primary qr-path" href="/start">See your full roadmap&nbsp;→</a><a class="btn btn-outline" href="{BOOK_URL}">Talk it through with us</a><button type="button" class="btn btn-outline quiz-again">Retake</button></div>
+            </div>
+            <div class="qr-form">{quiz_form}</div>
+          </div>
+          <script type="application/json" id="quiz-data">{quiz_json}</script>
+        </div>
+      </section>
+"""
+pages.append(write("/readiness", "GovCon Readiness Score: Free 2-Minute Quiz | Vorio Advisory",
+                   "Ten questions, two minutes. Get your federal contracting readiness score out of 100 and the three moves that matter most.", readiness, "/services/"))
+
+# ---------------------------------------------------------------- FREE TOOLS: HUB (cert checker, comparison, checklist, reminder)
+CERTS = [
+    ("8(a) Business Development", "8a-business-development", "51% owned and controlled by socially and economically disadvantaged U.S. citizens", "Economic limits on personal net worth, income and assets; usually 2 years in business (can be waived)", "Sole-source awards and 8(a) set-asides; a 9-year program"),
+    ("WOSB / EDWOSB", "wosb-edwosb", "51% owned and controlled by women who are U.S. citizens", "EDWOSB adds economic-disadvantage limits", "Set-asides in industries where women-owned firms are underrepresented"),
+    ("VOSB / SDVOSB", "vosb-sdvosb", "51% owned and controlled by veterans; SDVOSB owners have a service-connected disability", "Certified by SBA VetCert; disability rating from VA", "SDVOSB set-asides and sole-source awards; VA priority for both"),
+    ("HUBZone", "hubzone", "Principal office in a HUBZone and at least 35% of employees living in one", "51% owned and controlled by U.S. citizens; ongoing residency checks", "HUBZone set-asides and a 10% price evaluation preference"),
+]
+cert_rows = "".join(f'<tr><th scope="row"><a href="/services/{slug}">{e(n)}</a></th><td>{e(who)}</td><td>{e(more)}</td><td>{e(gets)}</td><td>Free</td><td><b>{e(PRICES[slug][0])}</b></td></tr>' for n, slug, who, more, gets in CERTS)
+CHECK_Q = [("woman", "Is the business at least 51% owned and run day to day by one or more women?"),
+           ("vet", "Is it at least 51% owned and run by one or more veterans?"),
+           ("sdv", "Do those veteran owners have a VA service-connected disability rating?"),
+           ("dis", "Are the owners socially and economically disadvantaged (for example, a member of a presumed group, with personal net worth under about $850K)?"),
+           ("hub", "Is your main office in a HUBZone, with at least 35% of staff living in one?")]
+check_html = "".join(f'<div class="cc-q"><p>{e(q)}</p><div class="cc-opts" data-k="{k}"><button type="button" data-v="y">Yes</button><button type="button" data-v="n">No</button><button type="button" data-v="u">Not sure</button></div></div>' for k, q in CHECK_Q)
+remind_form = form("SAM renewal reminder", "SAM renewal reminder request (vorioadvisory.com)",
+                   [WORK, [("SAM expiration date", "sam_expiration", "date", True, "")]], "Remind me",
+                   "Done. We will email you 60 and 30 days before your SAM.gov registration expires.", select=False, form_id="remind-form")
+TOOLS = [("01", "GovCon Readiness Score", "Ten questions, two minutes. A score out of 100 and your three next moves.", "/readiness", "Take the quiz"),
+         ("02", "Certification fit checker", "Five yes or no questions show which SBA certifications are worth a closer look.", "#checker", "Check your fit"),
+         ("03", "Certification comparison", "8(a), WOSB, SDVOSB and HUBZone side by side: who qualifies and what each one unlocks.", "#compare", "Compare them"),
+         ("04", "Bid / no-bid checklist", "The 15 questions we ask before writing a single word. Print it or save it as a PDF.", "/bid-checklist", "Open the checklist"),
+         ("05", "SAM renewal reminder", "Your registration lapses after 365 days. We will email you before it does.", "#remind", "Set a reminder")]
+tools_cards = "".join(f'<a class="card tool" href="{h}"><div class="card-top"><span class="num-badge">{n}</span><span class="cat">FREE</span></div><h3>{e(t)}</h3><p>{e(d)}</p><span class="link">{e(l)} →</span></a>' for n, t, d, h, l in TOOLS)
+tools_page = f"""      <section class="pagehero gridbg">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / Free tools</p>
+          {secthead("FREE GOVCON TOOLS", "Free tools.\nNo sign-up to use them.", "Work out where you stand, which certifications fit and which bids are worth it, before you spend a dollar.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          <div class="actions"><a class="btn btn-primary" href="/readiness">Get your Readiness Score&nbsp;→</a></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap"><div class="grid g3 tools-grid">{tools_cards}</div></div>
+      </section>
+      <section class="section bg-pale" id="checker">
+        <div class="wrap split">
+          <div>{secthead("CERTIFICATION FIT CHECKER", "Which certifications\nshould you look at?", "Answer five questions. This is a first look, not a ruling: SBA decides eligibility, and we check the details in your free company analysis.")}</div>
+          <div class="cc">{check_html}<div class="cc-out" aria-live="polite"><p class="muted">Answer the questions to see your matches.</p></div></div>
+        </div>
+      </section>
+      <section class="section" id="compare">
+        <div class="wrap">
+          {secthead("CERTIFICATION COMPARISON", "The four SBA programs,\nside by side.", "SBA charges nothing to apply for any of them. Vorio’s fee covers preparing and filing a clean application.")}
+          <div class="table-wrap reveal"><table class="ctable"><thead><tr><th>Program</th><th>Who qualifies</th><th>Also required</th><th>What it unlocks</th><th>SBA fee</th><th>Vorio</th></tr></thead><tbody>{cert_rows}</tbody></table></div>
+          <p class="caveat" style="margin-top:18px">Summary only. Rules change: check SBA.gov or ask us before you apply.</p>
+        </div>
+      </section>
+      <section class="section bg-ivory" id="remind">
+        <div class="wrap split form-right">
+          <div>{secthead("SAM RENEWAL REMINDER", "Never let your SAM\nregistration lapse.", "A lapsed registration means no awards and no payments. Tell us your expiration date and we will email you 60 and 30 days before it. SAM.gov renewal is free; if you want us to handle it, it is $295, or free on any monthly pack.")}</div>
+          {remind_form}
+        </div>
+      </section>
+{cta("Want the full picture?", "The free company analysis covers registration, certifications, bids and pricing for your business specifically.")}"""
+pages.append(write("/free-tools", "Free GovCon Tools: Readiness Score, Certification Checker | Vorio Advisory",
+                   "Free federal contracting tools: readiness score quiz, SBA certification fit checker and comparison, bid/no-bid checklist and SAM renewal reminders.", tools_page, "/services/"))
+
+BID_CHECK = [("Fit", ["The work matches our NAICS codes and what we actually deliver", "We meet the set-aside or certification the bid requires", "We meet the size standard for the NAICS code on the bid", "We can perform in the place of performance listed"]),
+             ("Capacity", ["We have the people, equipment and bonding (if required) to start on the start date", "We can meet the timeline without hurting current clients", "We have time to write a compliant proposal before the deadline"]),
+             ("Competition", ["We know or can find out who holds the work today", "We have relevant past performance, or a teaming partner who does", "We know the buyer, or this is a set-aside where that matters less"]),
+             ("Money", ["We can price to win and still make a margin", "We have real supplier or subcontractor quotes, not guesses", "We can carry the costs until the first payment arrives"]),
+             ("Decision", ["The evaluation criteria favor our strengths", "Leadership agrees this bid is worth the effort"])]
+n = 0; chk = ""
+for sec, items in BID_CHECK:
+    lis = ""
+    for it in items:
+        n += 1
+        lis += f'<li><label><input type="checkbox" /> <span><b>{n:02d}</b>{e(it)}</span></label></li>'
+    chk += f'<div class="bc-sec"><h3>{e(sec)}</h3><ul>{lis}</ul></div>'
+bidcheck = f"""      <section class="pagehero gridbg">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / <a href="/free-tools">Free tools</a> / Bid / no-bid checklist</p>
+          {secthead("FREE CHECKLIST", "Bid or no bid?\n15 questions first.", "The questions Vorio asks before writing a word. Tick them on screen or print the page. Twelve or more ticks: bid. Fewer than nine: think hard.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          <div class="actions"><button type="button" class="btn btn-primary" onclick="window.print()">Print or save as PDF&nbsp;→</button><a class="btn btn-outline" href="/services/opportunity-intelligence">Have us qualify bids for you</a></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap bidcheck"><div class="bc-score"><b>0</b> / {n} ticked<span class="bc-verdict"></span></div>{chk}</div>
+      </section>
+{cta("Rather we made the call?", "Every Vorio pack includes a bid or no-bid call on each opportunity, made with you.")}"""
+pages.append(write("/bid-checklist", "Bid / No-Bid Checklist for Federal Contracts (Free) | Vorio Advisory",
+                   "A free 15-question bid/no-bid checklist for small federal contractors. Use it on screen or print it as a PDF.", bidcheck, "/services/"))
 
 # ---------------------------------------------------------------- PRIVACY, 404
 privacy = f"""      <section class="section">

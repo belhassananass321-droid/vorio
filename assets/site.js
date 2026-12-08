@@ -70,3 +70,49 @@ if(rm){const line=rm.querySelector('.rm-line'),steps=[...rm.querySelectorAll('.r
     line.style.setProperty('--p',Math.max(0,Math.min(1,(mid-r.top)/r.height)));
     steps.forEach(s=>s.classList.toggle('on',reduce||s.getBoundingClientRect().top<mid));};
   upd();addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);}
+// ---------------- GovCon Readiness Score quiz
+(()=>{const box=document.getElementById('quiz'),dataEl=document.getElementById('quiz-data');if(!box||!dataEl)return;
+  const Q=JSON.parse(dataEl.textContent).q,stage=box.querySelector('.quiz-stage'),bar=box.querySelector('.quiz-bar span'),
+    cnt=box.querySelector('.quiz-count b'),back=box.querySelector('.quiz-back'),res=document.getElementById('quiz-result');
+  let i=0,ans=[];
+  const show=dir=>{const q=Q[i];cnt.textContent=i+1;bar.style.width=(i/Q.length*100)+'%';back.hidden=i===0;
+    stage.innerHTML='<div class="qq '+(dir<0?'from-left':'')+'"><h2>'+q.t+'</h2><div class="qo">'+q.o.map((o,k)=>'<button type="button" data-k="'+k+'"'+(ans[i]===k?' class="sel"':'')+'><i>'+String.fromCharCode(65+k)+'</i>'+o[0]+'</button>').join('')+'</div></div>';
+    stage.querySelectorAll('.qo button').forEach(b=>b.addEventListener('click',()=>{ans[i]=+b.dataset.k;b.classList.add('sel');
+      setTimeout(()=>{if(i<Q.length-1){i++;show(1)}else finish()},260)}));};
+  back.addEventListener('click',()=>{if(i>0){i--;show(-1)}});
+  const finish=()=>{bar.style.width='100%';
+    const pts=Q.map((q,k)=>q.o[ans[k]][1]),score=pts.reduce((a,b)=>a+b,0);
+    const start=pts[0]<10||pts[6]===0;
+    const weak=Q.map((q,k)=>({q,p:pts[k],k})).sort((a,b)=>a.p-b.p||a.k-b.k).filter(x=>x.p<10).slice(0,3);
+    const [title,text]=score>=80?['You are ready to scale.','The foundations are in place. The gains now come from volume, contract vehicles and teaming.']
+      :score>=50?['You are in the game. Now win more of it.','You can bid today. A few gaps are costing you bids you could win.']
+      :score>=25?['The foundation is half built.','Finish the basics and you will be able to bid with confidence within weeks, not months.']
+      :['You are at the starting line.','Good news: every step from here is clear, and we can do most of the paperwork for you.'];
+    res.querySelector('.qr-title').textContent=title;res.querySelector('.qr-text').textContent=text;
+    res.querySelector('.qr-moves').innerHTML=(weak.length?weak:[{q:{fix:'Add volume with a monthly proposal pack',s:'',name:'Monthly proposal packs',price:'from $3,500 / month'}}]).map(w=>'<li><a href="'+(w.q.s?'/services/'+w.q.s:'/pricing')+'"><b>'+w.q.fix+'</b><span>'+w.q.name+' · '+w.q.price+'</span></a></li>').join('');
+    const pl=res.querySelector('.qr-path');pl.href=start?'/start':'/grow';pl.innerHTML=(start?'See the just-starting roadmap':'See the ready-to-grow roadmap')+'&nbsp;→';
+    const f=document.getElementById('quiz-form');if(f){f.querySelector('[name=readiness_score]').value=score+'/100';
+      f.querySelector('[name=answers]').value=Q.map((q,k)=>q.t+' → '+q.o[ans[k]][0]).join(' | ');}
+    box.hidden=true;res.hidden=false;res.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    const num=res.querySelector('.qr-num b'),ring=res.querySelector('.qr-fill'),C=2*Math.PI*86;ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C;
+    requestAnimationFrame(()=>{ring.style.strokeDashoffset=C*(1-score/100)});
+    if(reduce){num.textContent=score}else{const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/1400);num.textContent=Math.round(score*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}};
+  res.querySelector('.quiz-again').addEventListener('click',()=>{i=0;ans=[];res.hidden=true;box.hidden=false;show(1);box.scrollIntoView({block:'center'})});
+  show(1);})();
+// ---------------- Certification fit checker
+(()=>{const cc=document.querySelector('.cc');if(!cc)return;const a={},out=cc.querySelector('.cc-out');
+  const C={'8a':['8(a) Business Development','/services/8a-business-development'],wosb:['WOSB / EDWOSB','/services/wosb-edwosb'],vosb:['VOSB','/services/vosb-sdvosb'],sdvosb:['SDVOSB','/services/vosb-sdvosb'],hub:['HUBZone','/services/hubzone']};
+  const render=()=>{const hit=[],maybe=[];const add=(k,key)=>{if(a[k]==='y')hit.push(key);else if(a[k]==='u')maybe.push(key)};
+    add('woman','wosb');add('dis','8a');add('hub','hub');
+    if(a.vet==='y'&&a.sdv==='y')hit.push('sdvosb');else if(a.vet==='y'){hit.push('vosb');if(a.sdv==='u')maybe.push('sdvosb')}else if(a.vet==='u')maybe.push('vosb');
+    const n=Object.keys(a).length;if(!n){return}
+    const li=(arr,cls)=>arr.map(k=>'<a class="cc-hit '+cls+'" href="'+C[k][1]+'">'+C[k][0]+' →</a>').join('');
+    out.innerHTML=(hit.length?'<p class="eyebrow">WORTH A CLOSER LOOK</p>'+li(hit,'y'):'')+(maybe.length?'<p class="eyebrow">CHECK WITH US</p>'+li(maybe,'u'):'')+
+      (!hit.length&&!maybe.length?'<p class="muted">'+(n<5?'Keep going…':'No SBA program matches yet. You can still win full-and-open and small business set-asides. ')+'</p>':'')+
+      '<a class="btn btn-primary" href="/free-analysis" style="margin-top:14px">Confirm it in a free company analysis&nbsp;→</a>';};
+  cc.querySelectorAll('.cc-opts').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{a[g.dataset.k]=b.dataset.v;
+    g.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));render()})));})();
+// ---------------- Bid checklist counter
+(()=>{const bc=document.querySelector('.bidcheck');if(!bc)return;const boxes=bc.querySelectorAll('input[type=checkbox]'),b=bc.querySelector('.bc-score b'),v=bc.querySelector('.bc-verdict');
+  const upd=()=>{const n=[...boxes].filter(x=>x.checked).length;b.textContent=n;v.textContent=n>=12?' · Bid':n>=9?' · Bid with care':n?' · Think hard':'';v.className='bc-verdict '+(n>=12?'go':n>=9?'mid':'no')};
+  boxes.forEach(x=>x.addEventListener('change',upd));})();
