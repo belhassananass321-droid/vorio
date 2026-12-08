@@ -67,7 +67,7 @@ PRICES = {
     "proposal-management": ("$2,500", "/ month and up", "Monthly packs of 10, 30 or 60 submissions. No per-proposal pricing."),
     "sbir-sttr": ("$9,500", "Phase I", "Phase II: $14,500. No success fee."),
     "gsa-schedule": ("$11,500", "in 3 payments", "Paid at start, at submission and at award. Upkeep after award: $750 a month."),
-    "teaming-agreements": ("$795", "per agreement", "Partner search and work split included. Never a percentage of your contract."),
+    "teaming-agreements": ("$795", "per agreement", "Partner search and work split included."),
     "contract-management": ("$1,500", "/ month per contract", "Deliverables, modifications, invoicing and option years."),
     "business-development": ("$3,500", "/ month", "An embedded business development lead for your pursuits."),
 }
@@ -662,7 +662,6 @@ PRICING_FAQ = [
     ("Can I change packs or cancel?", "Yes. Every pack is month to month. Move up or down a pack, or cancel, with notice before your next month starts."),
     ("What if there aren’t enough good bids in a month?", "We never submit a weak bid just to fill a count. If the right opportunities aren’t there, we tell you, and the unused submissions carry over to the next month."),
     ("Which pack should I start with?", "Most firms new to federal work start with Starter. Firms already bidding often start with the Team pilot month. The free company analysis shows how many fitting bids you could chase each month."),
-    ("Do you ever take a percentage of my contract?", "No. Every price is a fixed fee or a monthly rate. No success fees, no percentages."),
 ]
 incl = [("01", "Qualify", "We read the solicitation and make a bid/no-bid call with you."),
         ("02", "Map", "Instructions and evaluation factors become a compliance matrix."),
@@ -674,7 +673,7 @@ other = [("SAM registration and renewals", "Registration itself is free on SAM.g
 pricing = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Pricing</p>
-          {secthead("PRICING", "Every price.\nOn the page.", "Monthly proposal packs and bundles, priced in the open. No success fees and no percentages.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          {secthead("PRICING", "Every price.\nOn the page.", "Monthly proposal packs and bundles, priced in the open. You approve and sign every submission.", "h1").replace('<h1>', '<h1 class="page-title">')}
         </div>
       </section>
       <section class="section">

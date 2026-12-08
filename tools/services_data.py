@@ -322,7 +322,7 @@ svc("teaming-agreements", "Teaming agreements & subcontracting", GSA, "Teaming /
     [("Scope", "Define what the bid needs."), ("Match", "Introduce partners from the network."), ("Structure", "Agree the work and price split."), ("Sign", "Draft terms for attorney review.")],
     [("What is a teaming agreement?", "A contract between firms that agree to pursue a bid together, usually as prime and subcontractor, setting out who does what if they win."),
      ("Does a set-aside limit how much I can subcontract?", "Yes. Limitations on subcontracting rules cap how much a set-aside prime can pass to non-similarly-situated subs. We check this before you sign."),
-     ("Do you take a percentage of the contract?", "No. Teaming support is a fixed fee.")],
+     ],
     "Find the partner that gets you there.", "Tell us the bid. We will find the firms that fill your gaps.")
 
 svc("contract-management", "Contract management after award", GSA, "Post-award / delivery and compliance", "You won.\nNow keep it.",

@@ -126,7 +126,7 @@ home = head("Vorio Advisory — Direction that wins work.", "Home") + f"""
 </div></div></section>
 
 <section class="sec"><div class="wrap">
-{sec_head("04", "Proposal packs", "The price is on the page.", "One team finds the bids, writes the proposals, prices them with real supplier quotes and gets them submitted. No success fees. No percentages.")}
+{sec_head("04", "Proposal packs", "The price is on the page.", "One team finds the bids, writes the proposals, prices them with real supplier quotes and gets them submitted.")}
 {packs_html(full=False)}
 <p class="rv" style="margin-top:40px"><a class="tl" href="pricing.html">Compare the packs and every service price <i>→</i></a></p>
 </div></section>
@@ -174,13 +174,12 @@ BUNDLES = [("Launch", "For firms just starting out.", "SAM and DSBS, WOSB or SDV
            ("Growth", "For firms ready to scale.", "GSA Schedule, then 3 months of Starter (30 proposals) with GSA upkeep and opportunity intelligence.", "$19,500", "Save $1,750")]
 FAQ = [("What counts as a submission?", "One complete response to one solicitation, prepared to the bid’s instructions and handed to you for approval and signature."),
        ("Can I change packs or cancel?", "Yes. Every pack is month to month. Move up, move down or cancel with notice before your next month starts."),
-       ("What if there aren’t enough good bids in a month?", "We never submit a weak bid to fill a count. Unused submissions carry over to the next month."),
-       ("Do you ever take a percentage of my contract?", "No. Every price is a fixed fee or a monthly rate. No success fees, no percentages.")]
+       ("What if there aren’t enough good bids in a month?", "We never submit a weak bid to fill a count. Unused submissions carry over to the next month.")]
 
 pricing = head("Pricing — Vorio Advisory", "Pricing") + f"""
 <section class="phero"><div class="wrap"><img class="hero-star" src="assets/star.svg" alt="" style="opacity:1"/>
 <h1 class="rv in">Every price.<br/><span class="grad">On the page.</span></h1>
-<div class="sub rv d2"><p class="label">Pricing</p><p>Monthly proposal packs and bundles, priced in the open. No success fees and no percentages. You approve and sign every submission.</p></div></div></section>
+<div class="sub rv d2"><p class="label">Pricing</p><p>Monthly proposal packs and bundles, priced in the open. You approve and sign every submission.</p></div></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">{sec_head("01", "Proposal packs", "Three packs.<br/>One standard of work.")}{packs_html()}</div></section>
 <section class="sec" style="background:var(--white)"><div class="wrap">{sec_head("02", "Compare", "Everything in each pack,<br/>side by side.")}{cmp_html()}</div></section>
 <section class="sec"><div class="wrap">{sec_head("03", "How a month works", "What happens<br/>once you start.")}
