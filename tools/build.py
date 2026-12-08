@@ -16,7 +16,7 @@ SITE = "https://vorioadvisory.com"
 # ---------------------------------------------------------------- SETTINGS
 EMAIL = "anass@vorioadvisory.com"
 FORM_ACTION = f"https://formsubmit.co/{EMAIL}"
-BOOK_URL = "/contact?topic=call#form"      # swap for the Google Calendar booking link when it exists
+BOOK_URL = "https://calendar.app.google/obF8P7ZgFBAwsZR89"   # Google Calendar booking page
 LINKEDIN_URL = ""                           # company LinkedIn URL; hidden while empty
 ADDRESS = "9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235"
 STARTER_PRICE = "$3,500"                       # e.g. "$3,500". None shows "Price on request"
@@ -172,6 +172,8 @@ def write(path, title, desc, body, active=None, ld=None):
     for k in ('class="grid ', 'class="packs"', 'class="head"', 'class="faq"', 'class="strip"', 'class="ceo"'):
         body = body.replace(k, k[:-1] + ' reveal"' if k.endswith('"') else k.replace('grid ', 'grid reveal '))
     out = head(title, desc, path, ld) + nav(active) + body + footer()
+    if BOOK_URL.startswith("http"):
+        out = out.replace(f'href="{BOOK_URL}"', f'href="{BOOK_URL}" target="_blank" rel="noopener"')
     fp = os.path.join(ROOT, (path.strip("/") or "index") + ".html")
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     with open(fp, "w") as f:
@@ -689,6 +691,7 @@ contact = f"""      <section class="pagehero gridbg">
             <div style="display:grid;gap:24px;align-content:start">
               <div><p class="eyebrow">TALK TO US</p><h1 class="page-title" style="margin:16px 0 20px">Let’s find your<br />way forward.</h1>
               <p class="muted" style="font-size:18px">Book 20 minutes, send us a note, or ask for the free company analysis. A person reads every message.</p></div>
+              <div><p class="eyebrow">BOOK A CALL</p><p style="margin:10px 0 0"><a class="btn btn-primary" href="{BOOK_URL}">Pick a time on our calendar&nbsp;→</a></p></div>
               <div><p class="eyebrow">EMAIL</p><p style="margin-top:4px"><a class="link" style="font-size:18px" href="mailto:{EMAIL}">{EMAIL}</a></p></div>
               {li}
               <div><p class="eyebrow">OFFICE</p><p style="font-size:18px;font-weight:500;margin-top:4px">{e(ADDRESS)}</p></div>
