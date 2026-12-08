@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://vorioadvisory.com"
 
 # ---------------------------------------------------------------- SETTINGS
-EMAIL = "anass@vorioadvisory.com"
+EMAIL = "elijah@vorioadvisory.com"
 FORM_ACTION = f"https://formsubmit.co/{EMAIL}"
 BOOK_URL = "https://calendar.app.google/obF8P7ZgFBAwsZR89"   # Google Calendar booking page
 LINKEDIN_URL = "https://www.linkedin.com/in/elijahstolarski"   # Elijah's LinkedIn (no company page yet)
@@ -895,7 +895,7 @@ contact = f"""      <section class="pagehero gridbg">
       </section>
 """
 pages.append(write("/contact", "Contact Vorio Advisory | Book a Consultation",
-                   "Book a consultation with Vorio Advisory, request a free company analysis, or email anass@vorioadvisory.com.",
+                   "Book a consultation with Vorio Advisory, request a free company analysis, or email elijah@vorioadvisory.com.",
                    contact, "/contact"))
 
 # ---------------------------------------------------------------- SERVICES INDEX (lifecycle map)

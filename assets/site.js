@@ -20,7 +20,7 @@ document.querySelectorAll('[data-year]').forEach(el=>el.textContent=new Date().g
 const topic=new URLSearchParams(location.search).get('topic');
 if(topic){document.querySelectorAll('select[name="help_with"] option').forEach(o=>{if(o.dataset.topic===topic)o.selected=true;});}
 
-// Every form posts to FormSubmit, which emails anass@vorioadvisory.com.
+// Every form posts to FormSubmit, which emails elijah@vorioadvisory.com.
 document.querySelectorAll('form.js-send').forEach(form=>{
   form.addEventListener('submit',async e=>{
     e.preventDefault();
@@ -35,7 +35,7 @@ document.querySelectorAll('form.js-send').forEach(form=>{
       show(form.dataset.ok||'Received. We will reply within one business day.');
       form.reset();
     }catch(err){
-      show('Something went wrong and your message was not sent. Please email anass@vorioadvisory.com.',true);
+      show('Something went wrong and your message was not sent. Please email elijah@vorioadvisory.com.',true);
     }finally{if(btn)btn.disabled=false;}
   });
 });

@@ -27,14 +27,14 @@ FOOT = f"""</main>
 <div class="close rv"><div><p class="label" style="margin-bottom:28px">Next step</p><h2>Start with a<br/>conversation.</h2></div>
 <div class="side"><p>Twenty minutes with Elijah. Bring your NAICS codes and the work you want to win. You leave with a plan, whether or not we work together.</p>
 <a class="btn" href="{BOOK}" target="_blank" rel="noopener">Book a consultation <i>→</i></a>
-<a class="tl" href="mailto:anass@vorioadvisory.com" style="color:#C9D0DA">anass@vorioadvisory.com <i>→</i></a></div></div>
+<a class="tl" href="mailto:elijah@vorioadvisory.com" style="color:#C9D0DA">elijah@vorioadvisory.com <i>→</i></a></div></div>
 <footer class="ft" style="margin-top:clamp(96px,10vw,140px)"><div class="ft-grid">
 <div><a class="brand" href="index.html" style="color:var(--paper)"><img src="assets/v-mark-light.svg" alt=""/><span><b>VORI{CO}</b><small>ADVISORY</small></span></a>
 <p class="muted" style="margin-top:22px;font-size:14px;max-width:300px">GovCon advisory and proposal teams for small federal contractors. Veteran-led.</p></div>
 <div><span class="label">Services</span><a href="#">Register</a><a href="#">Certify</a><a href="#">Get visible</a><a href="#">Win bids</a><a href="#">Scale</a></div>
 <div><span class="label">Firm</span><a href="#">About</a><a href="#">Partners</a><a href="pricing.html">Pricing</a><a href="#">CIDK</a></div>
 <div><span class="label">Start</span><a href="#">Free company analysis</a><a href="#">Readiness score</a><a href="#">Free tools</a></div>
-<div><span class="label">Contact</span><a href="mailto:anass@vorioadvisory.com">Email</a><a href="{BOOK}">Book a call</a><a href="https://www.linkedin.com/in/elijahstolarski">LinkedIn</a></div>
+<div><span class="label">Contact</span><a href="mailto:elijah@vorioadvisory.com">Email</a><a href="{BOOK}">Book a call</a><a href="https://www.linkedin.com/in/elijahstolarski">LinkedIn</a></div>
 </div><div class="ft-bottom"><span>© 2026 Vorio Advisory LLC</span><span>Vorio is an independent consulting business, not a government agency. Government contracts are not guaranteed.</span></div></footer>
 </div></section>
 <script src="assets/p.js"></script></body></html>"""
