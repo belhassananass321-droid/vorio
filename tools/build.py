@@ -17,7 +17,8 @@ SITE = "https://vorioadvisory.com"
 EMAIL = "anass@vorioadvisory.com"
 FORM_ACTION = f"https://formsubmit.co/{EMAIL}"
 BOOK_URL = "https://calendar.app.google/obF8P7ZgFBAwsZR89"   # Google Calendar booking page
-LINKEDIN_URL = ""                           # company LinkedIn URL; hidden while empty
+LINKEDIN_URL = "https://www.linkedin.com/in/elijahstolarski"   # Elijah's LinkedIn (no company page yet)
+LINKEDIN_LABEL = "Elijah Stolarski on LinkedIn"
 ADDRESS = "9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235"
 STARTER_PRICE = "$3,500"                       # e.g. "$3,500". None shows "Price on request"
 PREMIUM_COUNT = "60 submissions a month"                       # e.g. "60 submissions a month". None shows a neutral line
@@ -25,6 +26,13 @@ PREMIUM_COUNT = "60 submissions a month"                       # e.g. "60 submis
 PROOF = [("500+", "primes and partners in the Vorio network", "")]
 # Team: (name, role, detail). Section is hidden while empty.
 TEAM = []
+# Client spotlight. Public facts only (HigherGov / GovCon in a Box, checked 2026-12-08).
+# ROLE: what Vorio does for them, in one sentence; QUOTE: (text, who) once McCray approves. None hides the line.
+SPOTLIGHT = dict(name="McCray Group Ventures", url="https://mccraygroupventures.com/", where="Charlotte, NC",
+                 tag="SBA-certified service-disabled veteran-owned small business",
+                 stats=[("2023", "founded"), ("Sep 2024", "first federal award"), ("7", "agencies awarding work"), ("$197K", "largest single award, U.S. Air Force")],
+                 agencies=["Veterans Affairs", "Air Force", "Army", "Homeland Security", "Interior", "USDA", "GSA"],
+                 role=None, quote=None)
 # CEO: name shown in the CEO section signature. None shows the title only.
 CEO_NAME = "Elijah Stolarski"
 CEO_NAVY = "Aviation Boatswain’s Mate, U.S. Navy, 2017–2020"
@@ -132,7 +140,7 @@ def nav(active):
 """
 
 def footer():
-    li = f'<li><a href="{LINKEDIN_URL}">LinkedIn</a></li>' if LINKEDIN_URL else ""
+    li = f'<li><a href="{LINKEDIN_URL}" target="_blank" rel="noopener">{e(LINKEDIN_LABEL)}</a></li>' if LINKEDIN_URL else ""
     return f"""    </main>
     <footer class="footer">
       <div class="wrap">
@@ -279,6 +287,32 @@ PARTNER_OPTS = [
      "Established firms that want a steady flow of sub work"),
 ]
 
+def spotlight_html():
+    sp = SPOTLIGHT
+    if not sp: return ""
+    stats = "".join(f'<div><b>{e(v)}</b><span>{e(l)}</span></div>' for v, l in sp["stats"])
+    ag = "".join(f"<span>{e(a)}</span>" for a in sp["agencies"])
+    role = f'<p class="sp-role">{e(sp["role"])}</p>' if sp.get("role") else ""
+    q = f'<blockquote>“{e(sp["quote"][0])}”<cite>{e(sp["quote"][1])}</cite></blockquote>' if sp.get("quote") else ""
+    return f"""      <section class="section spotlight">
+        <div class="wrap">
+          <div class="sp-card reveal">
+            <div class="sp-left">
+              <p class="eyebrow">CLIENT SPOTLIGHT</p>
+              <h2>{e(sp["name"])}</h2>
+              <p class="sp-tag">{e(sp["tag"])} · {e(sp["where"])}</p>
+              {role}{q}
+              <p class="sp-line">Founded in 2023. First federal award within a year. Now winning work across seven agencies.</p>
+              <div class="sp-ag">{ag}</div>
+              <a class="link" href="{sp["url"]}" target="_blank" rel="noopener">Visit {e(sp["name"])} →</a>
+            </div>
+            <div class="sp-stats">{stats}</div>
+          </div>
+          <p class="sp-src">Award data from public federal records (USAspending via HigherGov).</p>
+        </div>
+      </section>
+"""
+
 def proof_html():
     cards = []
     for v, l, link in PROOF:
@@ -414,6 +448,7 @@ CEO_HTML = f"""      <section class="section bg-ivory" id="ceo">
               <p>Sincerely,</p>
             </div>
             <p class="sig">{ceo_sig}</p>
+            {f'<p style="margin-top:14px"><a class="link" href="{LINKEDIN_URL}" target="_blank" rel="noopener">Connect with Elijah on LinkedIn →</a></p>' if LINKEDIN_URL else ""}
           </div>
         </div>
       </section>
@@ -450,7 +485,7 @@ home = f"""      <section class="rhero gridbg">
         </div>
       </section>
       <div class="ticker" aria-label="Agencies where small firms bid"><div class="ticker-track"><span class="lbl">WHERE SMALL FIRMS BID</span>{tick}<span class="lbl">WHERE SMALL FIRMS BID</span>{tick}</div></div>
-{PATHS_HTML}{proof_sec}      <section class="section">
+{PATHS_HTML}{proof_sec}{spotlight_html()}      <section class="section">
         <div class="wrap">
           {secthead("WHAT WE HELP YOU DO", "Your ambition. Our expertise.", "The right support, whether you are registering for the first time or bidding every week.")}
           <div class="grid g3">{svc_html}</div>
@@ -672,7 +707,7 @@ about = f"""      <section class="pagehero gridbg">
           <div><p class="eyebrow">THE PROMISE</p><p style="font-size:28px;font-weight:500;color:var(--blue);margin:16px 0">The more you grow, we grow.</p><p class="muted">Our packs are priced in the open and our partnerships are built on your growth, not on hours billed.</p></div>
         </div>
       </section>
-{CEO_HTML}{team_html()}
+{spotlight_html()}{CEO_HTML}{team_html()}
       <section class="section">
         <div class="wrap">
           {secthead("HOW A PROPOSAL MOVES", "Capture to submission, with a dedicated team.")}
@@ -692,7 +727,7 @@ pages.append(write("/about", "About Vorio Advisory | Business Development Partne
                    about, "/about", [ORG_LD]))
 
 # ---------------------------------------------------------------- CONTACT
-li = f'<div><p class="eyebrow">LINKEDIN</p><p style="font-size:18px;font-weight:500;margin-top:4px"><a class="link" style="font-size:18px" href="{LINKEDIN_URL}">Vorio Advisory</a></p></div>' if LINKEDIN_URL else ""
+li = f'<div><p class="eyebrow">LINKEDIN</p><p style="font-size:18px;font-weight:500;margin-top:4px"><a class="link" style="font-size:18px" href="{LINKEDIN_URL}" target="_blank" rel="noopener">{e(LINKEDIN_LABEL)}</a></p></div>' if LINKEDIN_URL else ""
 contact = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Contact</p>

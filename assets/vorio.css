@@ -604,3 +604,25 @@ a.card:hover .link,.link:hover{letter-spacing:.02em}
 @media print{.nav,.footer,.dark,.actions,.bc-score,.spark,.pagehero::before,.pagehero::after{display:none!important}.pagehero{background:#fff!important;color:var(--navy)!important;padding:10px 0!important}.pagehero *{color:var(--navy)!important}}
 @media (max-width:760px){.quiz-band .btn{margin-left:0}}
 .quiz-result,.quiz{scroll-margin-top:110px}
+
+/* ================= v7: client spotlight ================= */
+.spotlight{padding-top:40px}
+.sp-card{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;background:var(--navy);color:#fff;border-radius:8px;padding:52px;position:relative;overflow:hidden}
+.sp-card::before{content:"";position:absolute;right:-120px;bottom:-160px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(30,107,255,.35),transparent 65%);animation:breathe 8s ease-in-out infinite}
+.sp-card .eyebrow{color:#8fb3ff}
+.sp-card h2{font-size:clamp(32px,3.6vw,46px);margin:10px 0 8px}
+.sp-tag{opacity:.75;margin:0 0 18px}
+.sp-role{font-size:18px;margin:0 0 14px}
+.sp-card blockquote{margin:0 0 18px;font-size:20px;line-height:1.4;border-left:3px solid var(--blue);padding-left:18px}
+.sp-card blockquote cite{display:block;font-style:normal;font-size:14px;opacity:.7;margin-top:8px}
+.sp-line{font-size:18px;margin:0 0 18px}
+.sp-ag{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.sp-ag span{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:6px 10px;border:1px solid rgba(255,255,255,.2);border-radius:999px}
+.sp-card .link{color:#8fb3ff}
+.sp-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center;position:relative}
+.sp-stats div{border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:22px;background:rgba(255,255,255,.04);transition:transform .3s,background .3s}
+.sp-stats div:hover{transform:translateY(-4px);background:rgba(255,255,255,.08)}
+.sp-stats b{display:block;font-size:34px;line-height:1.1;font-weight:600}
+.sp-stats span{font-size:14px;opacity:.7}
+.sp-src{font-size:12px;color:var(--slate);margin-top:10px}
+@media (max-width:860px){.sp-card{grid-template-columns:1fr;padding:32px}}
