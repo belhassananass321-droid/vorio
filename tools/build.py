@@ -20,7 +20,7 @@ BOOK_URL = "https://calendar.app.google/obF8P7ZgFBAwsZR89"   # Google Calendar b
 LINKEDIN_URL = "https://www.linkedin.com/in/elijahstolarski"   # Elijah's LinkedIn (no company page yet)
 LINKEDIN_LABEL = "Elijah Stolarski on LinkedIn"
 ADDRESS = "9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235"
-STARTER_PRICE = "$3,500"                       # e.g. "$3,500". None shows "Price on request"
+STARTER_PRICE = "$2,500"                       # e.g. "$3,500". None shows "Price on request"
 PREMIUM_COUNT = "60 submissions a month"                       # e.g. "60 submissions a month". None shows a neutral line
 # Proof: only real, client-approved facts. Each item: (value, label, link or "")
 PROOF = [("500+", "primes and partners in the Vorio network", "")]
@@ -63,8 +63,8 @@ PRICES = {
     "supplier-diversity": ("$1,250", "one-time", "Setup on the supplier portals of the corporate buyers you target."),
     "email-marketing": ("$995", "/ month", "Steady outreach to buyers and primes."),
     "opportunity-intelligence": ("$495", "/ month", "A weekly list of vetted bids with a bid or no-bid call. Included in every proposal pack."),
-    "bid-proposal-development": ("$3,500", "/ month and up", "Monthly packs of 10, 30 or 60 submissions. No per-proposal pricing."),
-    "proposal-management": ("$3,500", "/ month and up", "Monthly packs of 10, 30 or 60 submissions. No per-proposal pricing."),
+    "bid-proposal-development": ("$2,500", "/ month and up", "Monthly packs of 10, 30 or 60 submissions. No per-proposal pricing."),
+    "proposal-management": ("$2,500", "/ month and up", "Monthly packs of 10, 30 or 60 submissions. No per-proposal pricing."),
     "sbir-sttr": ("$9,500", "Phase I", "Phase II: $14,500. No success fee."),
     "gsa-schedule": ("$11,500", "in 3 payments", "Paid at start, at submission and at award. Upkeep after award: $750 a month."),
     "teaming-agreements": ("$795", "per agreement", "Partner search and work split included. Never a percentage of your contract."),
@@ -74,7 +74,7 @@ PRICES = {
 BUNDLES = [
     ("LAUNCH", "$1,495", "$190", "For firms just starting out.", ["SAM registration and DSBS profile", "WOSB or SDVOSB certification", "Capability statement", "Free CIDK onboarding"], "launch"),
     ("8(a) LAUNCH", "$3,995", "$495", "For firms going after 8(a) status.", ["SAM registration and DSBS profile", "8(a) application with narrative", "Capability statement", "Free CIDK onboarding"], "8a-launch"),
-    ("GROWTH", "$19,500", "$2,500", "For firms ready to scale.", ["GSA Multiple Award Schedule", "Then 3 months of the Starter pack", "30 proposals over the 3 months", "Opportunity intelligence included"], "growth"),
+    ("GROWTH", "$19,500", "$1,750", "For firms ready to scale.", ["GSA Multiple Award Schedule", "Then 3 months of the Starter pack", "30 proposals over the 3 months", "3 months of GSA contract upkeep", "Opportunity intelligence included"], "growth"),
 ]
 # --------------------------------------------------------------------------
 
@@ -257,33 +257,97 @@ def cta(title, body):
       </section>
 """
 
+PACK_ROWS = [
+    # tier, price, count, best for, description, features, hot, topic, button
+    ("STARTER", None, "10 submissions a month", "Firms starting to bid every month",
+     "A steady rhythm of bids for firms that are new to federal work or bid a few times a month.",
+     ["Bid sourcing matched to your NAICS codes", "Bid/no-bid call with you on every opportunity", "Compliance matrix for every bid", "Writing, pricing and submission prep", "Monthly pipeline review and report", "Free SAM renewal and CIDK onboarding"],
+     False, "starter", "Talk about Starter"),
+    ("TEAM", "$8,000", "30 submissions a month", "Firms that want real volume",
+     "The core retainer. A named proposal lead and three times the volume. Your first month runs as a $6,000 pilot.",
+     ["Everything in Starter", "A named proposal lead", "Pricing built from real supplier quotes", "RFQs, RFPs and sources sought responses", "Weekly pipeline review", "Debrief requests after every award decision"],
+     True, "team", "Start the $6,000 pilot"),
+    ("PREMIUM", "$14,000", None, "Firms chasing larger, complex contracts",
+     "High volume plus the bigger pursuits: multi-volume proposals, IDIQs and teaming with primes.",
+     ["Everything in Team", "A dedicated proposal manager", "Multi-volume, IDIQ and task order proposals", "Teaming and subcontractor coordination", "Capture planning for your top pursuits", "Priority turnaround"],
+     False, "premium", "Talk about Premium"),
+]
+
 def packs_html():
-    starter = STARTER_PRICE or None
-    prem = PREMIUM_COUNT or "Volume agreed with you"
-    rows = [
-        ("STARTER", starter, "10 submissions a month", "For firms that bid a few times a month.",
-         ["Bid sourcing and bid/no-bid calls", "Compliance matrix for every bid", "Writing, pricing and submission prep", "Free SAM renewal and CIDK onboarding"],
-         False, "starter", "Talk about Starter"),
-        ("TEAM", "$8,000", "30 proposals a month", "The core retainer for firms that want volume. Your first month runs as a $6,000 pilot.",
-         ["Everything in Starter", "Pricing with real supplier quotes", "Weekly pipeline review", "A named proposal lead"],
-         True, "team", "Start the $6,000 pilot"),
-        ("PREMIUM", "$14,000", prem, "For high volume and larger, multi-volume proposals.",
-         ["Everything in Team", "A dedicated proposal manager", "Multi-volume and larger bids", "Teaming and sub coordination", "Priority turnaround"],
-         False, "premium", "Talk about Premium"),
-    ]
     out = []
-    for tier, price, count, desc, feats, hot, topic, btn in rows:
+    for tier, price, count, best, desc, feats, hot, topic, btn in PACK_ROWS:
+        if tier == "STARTER":
+            price = STARTER_PRICE or None
+        if count is None:
+            count = PREMIUM_COUNT or "Volume agreed with you"
         tag = '<span class="tag">MOST CHOSEN</span>' if hot else ""
         pr = (f'<div class="price"><b>{price}</b><span>/ month</span></div>' if price
               else '<div class="price"><b style="font-size:32px">Price on request</b></div>')
         ticks = "".join(f"<li>{e(f)}</li>" for f in feats)
         out.append(f"""<div class="pack{' hot' if hot else ''}">
               <p class="tier">{tier}{tag}</p>{pr}
-              <p class="count">{e(count)}</p><p class="desc">{e(desc)}</p><hr />
+              <p class="count">{e(count)}</p><p class="best">Best for: {e(best)}</p><p class="desc">{e(desc)}</p><hr />
               <ul class="ticks check">{ticks}</ul>
               <a class="btn {'btn-primary' if hot else 'btn-outline'}" href="/contact?topic={topic}#form">{btn}&nbsp;→</a>
             </div>""")
     return '<div class="packs">' + "".join(out) + "</div>"
+
+# Full side-by-side comparison on /pricing. True = included, False = not included, text = detail.
+PACK_COMPARE = [
+    ("The basics", None),
+    ("Monthly price", (STARTER_PRICE or "On request", "$8,000", "$14,000")),
+    ("Submissions a month", ("10", "30", "60")),
+    ("First month", ("Full rate", "$6,000 pilot", "Full rate")),
+    ("Contract term", ("Month to month", "Month to month", "Month to month")),
+    ("Finding the right bids", None),
+    ("Bid sourcing matched to your NAICS codes", (True, True, True)),
+    ("Bid/no-bid call with you", (True, True, True)),
+    ("Opportunity intelligence (Bid Radar)", (True, True, True)),
+    ("Capture planning for top pursuits", (False, False, True)),
+    ("Writing and pricing", None),
+    ("Compliance matrix for every bid", (True, True, True)),
+    ("Writing and submission prep", (True, True, True)),
+    ("Pricing with real supplier quotes", ("Standard pricing", True, True)),
+    ("Proposal types", ("RFQs and simple RFPs", "RFQs, RFPs, sources sought", "All, incl. multi-volume, IDIQ, task orders")),
+    ("Teaming and sub coordination", (False, False, True)),
+    ("Your team and reporting", None),
+    ("Who runs your bids", ("Vorio proposal team", "A named proposal lead", "A dedicated proposal manager")),
+    ("Pipeline review", ("Monthly", "Weekly", "Weekly")),
+    ("Debrief requests after decisions", (False, True, True)),
+    ("Turnaround", ("Standard", "Standard", "Priority")),
+    ("Free SAM renewal and CIDK onboarding", (True, True, True)),
+]
+
+def compare_html():
+    head = '<thead><tr><th></th><th>Starter</th><th class="hot">Team<small>MOST CHOSEN</small></th><th>Premium</th></tr></thead>'
+    body = ""
+    for label, vals in PACK_COMPARE:
+        if vals is None:
+            body += f'<tr class="grp"><th colspan="4">{e(label)}</th></tr>'
+            continue
+        cells = ""
+        for i, v in enumerate(vals):
+            cls = ' class="hot"' if i == 1 else ""
+            if v is True:
+                cells += f'<td{cls}><span class="yes" aria-label="Included">✓</span></td>'
+            elif v is False:
+                cells += f'<td{cls}><span class="no" aria-label="Not included">–</span></td>'
+            else:
+                cells += f"<td{cls}>{e(v)}</td>"
+        body += f"<tr><th scope=\"row\">{e(label)}</th>{cells}</tr>"
+    return f'<div class="cmp-wrap reveal"><table class="cmp">{head}<tbody>{body}</tbody></table></div>'
+
+PACK_MONTH = [
+    ("Day 1", "Kickoff", "We learn your capabilities, past work, NAICS codes and target agencies, and set up your CIDK workspace."),
+    ("Every week", "Sourcing", "We find the bids that fit and bring each one to you with a bid or no-bid recommendation."),
+    ("Each bid", "Build", "Compliance matrix, writing with your experts, pricing, and a final compliance check."),
+    ("Each bid", "Your sign-off", "You review, approve the price, sign and submit. Nothing goes out without you."),
+    ("Month end", "Report", "Pipeline, submissions, decisions and next month’s targets, in one short report."),
+]
+
+def month_html():
+    return '<ol class="pmonth reveal">' + "".join(
+        f'<li><p class="when">{e(w)}</p><h3>{e(t)}</h3><p>{e(d)}</p></li>' for w, t, d in PACK_MONTH) + "</ol>"
 
 PARTNER_OPTS = [
     ("Network member", "Get found by primes in your state.",
@@ -309,6 +373,7 @@ def spotlight_html():
           <div class="sp-card reveal">
             <div class="sp-left">
               <p class="eyebrow">CLIENT SPOTLIGHT</p>
+              <div class="sp-logo"><img src="/assets/mccray-logo.png" alt="{e(sp["name"])} logo" width="200" height="80" loading="lazy" /></div>
               <h2>{e(sp["name"])}</h2>
               <p class="sp-tag">{e(sp["tag"])} · {e(sp["where"])}</p>
               {role}{q}
@@ -568,7 +633,7 @@ home = f"""      <section class="rhero gridbg">
       </section>
 """
 pages.append(write("/index", "Federal Proposal Team for Small Businesses | Vorio Advisory",
-                   "Vorio is the outsourced proposal team for small federal contractors: bids found, priced with real supplier quotes and submitted. Monthly packs from $8,000. Free company analysis.",
+                   "Vorio is the outsourced proposal team for small federal contractors: bids found, priced with real supplier quotes and submitted. Monthly packs from $2,500. Free company analysis.",
                    home, "/", [ORG_LD, faq_ld(HOME_FAQ)]))
 
 # ---------------------------------------------------------------- PRICING
@@ -584,7 +649,7 @@ def bundles_html():
 def pricelist_html():
     out = ""
     for key, num, name, line in STAGES:
-        rows = "".join(f'<a class="pl-row" href="/services/{x["slug"]}"><span>{e(x["name"])}</span><b>{e(PRICES[x["slug"]][0])}<small>{e(PRICES[x["slug"]][1])}</small></b></a>'
+        rows = "".join(f'<a class="pl-row" href="/services/{x["slug"]}"><span>{e(x["name"])}</span><b class="go" aria-hidden="true">→</b></a>'
                        for x in SERVICES if STAGE_OF[x["slug"]] == key)
         out += f'<div class="pl-col"><p class="n">{num}</p><h3>{e(name)}</h3>{rows}</div>'
     return out
@@ -593,7 +658,10 @@ PRICING_FAQ = [
     ("What counts as a submission?", "One complete response to one solicitation, prepared to the bid’s instructions and handed to you for approval and signature."),
     ("What happens in the $6,000 pilot month?", "You get the Team pack at a lower first-month price, so you can see the work before committing to the full monthly rate."),
     ("Who approves pricing and submits?", "You do. We build the pricing from real supplier quotes; your authorized team approves, signs and submits."),
-    ("Is registration or certification work included?", "Every pack includes free SAM renewal, opportunity intelligence and CIDK onboarding. Other services have fixed prices listed on this page, and the bundles save money when you need several."),
+    ("Is registration or certification work included?", "Every pack includes free SAM renewal, opportunity intelligence and CIDK onboarding. Other services are priced separately, and the bundles save money when you need several."),
+    ("Can I change packs or cancel?", "Yes. Every pack is month to month. Move up or down a pack, or cancel, with notice before your next month starts."),
+    ("What if there aren’t enough good bids in a month?", "We never submit a weak bid just to fill a count. If the right opportunities aren’t there, we tell you, and the unused submissions carry over to the next month."),
+    ("Which pack should I start with?", "Most firms new to federal work start with Starter. Firms already bidding often start with the Team pilot month. The free company analysis shows how many fitting bids you could chase each month."),
     ("Do you ever take a percentage of my contract?", "No. Every price is a fixed fee or a monthly rate. No success fees, no percentages."),
 ]
 incl = [("01", "Qualify", "We read the solicitation and make a bid/no-bid call with you."),
@@ -606,11 +674,23 @@ other = [("SAM registration and renewals", "Registration itself is free on SAM.g
 pricing = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Pricing</p>
-          {secthead("PRICING", "Every price.\nOn the page.", "Monthly proposal packs, bundles and every GovCon service from A to Z, with fixed prices. No success fees and no percentages.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          {secthead("PRICING", "Every price.\nOn the page.", "Monthly proposal packs and bundles, priced in the open. No success fees and no percentages.", "h1").replace('<h1>', '<h1 class="page-title">')}
         </div>
       </section>
       <section class="section">
         <div class="wrap">{packs_html()}</div>
+      </section>
+      <section class="section bg-ivory">
+        <div class="wrap">
+          {secthead("COMPARE THE PACKS", "Everything in each pack.\nSide by side.", "Same team, same process, same quality on every bid. The packs differ in volume, who runs your bids and how complex the work gets.")}
+          {compare_html()}
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          {secthead("HOW A PACK MONTH WORKS", "What happens once you start.")}
+          {month_html()}
+        </div>
       </section>
       <section class="section" style="padding-top:0">
         <div class="wrap">
@@ -626,7 +706,7 @@ pricing = f"""      <section class="pagehero gridbg">
       </section>
       <section class="section">
         <div class="wrap">
-          {secthead("EVERY SERVICE, PRICED", "GovCon from A to Z.\nEvery price on the page.", "Fixed fees and monthly rates. Government fees are free where the government charges nothing, and we say so.")}
+          {secthead("EVERY SERVICE", "GovCon from A to Z.\nOne team for all of it.", "Registration, certifications, visibility, winning bids and scaling up. Open any service to see what’s included.")}
           <div class="pricelist reveal">{pricelist_html()}</div>
         </div>
       </section>
@@ -638,7 +718,7 @@ pricing = f"""      <section class="pagehero gridbg">
       </section>
 {cta("Not sure which pack fits?", "Start with the free company analysis. It shows how many bids you could be going after each month.")}"""
 pages.append(write("/pricing", "Federal Proposal Writing Prices: Monthly Packs | Vorio Advisory",
-                   "Every Vorio price on one page. Proposal packs from $3,500 a month, SAM registration $495, certifications from $695, GSA Schedule $11,500, and bundles from $1,495.",
+                   "Every Vorio price on one page. Proposal packs from $2,500 a month, SAM registration $495, certifications from $695, GSA Schedule $11,500, and bundles from $1,495.",
                    pricing, "/pricing", [faq_ld(PRICING_FAQ)]))
 
 # ---------------------------------------------------------------- PARTNERS
