@@ -372,7 +372,6 @@ def spotlight_html():
             </div>
             <div class="sp-stats">{stats}</div>
           </div>
-          <p class="sp-src">Contract value and win rate from Vorio’s work with McCray Group Ventures. Agency data from public federal records (USAspending).</p>
         </div>
       </section>
 """
@@ -607,7 +606,7 @@ home = f"""      <section class="px-hero">
             <div>
               <p class="big reveal">{e(sp["name"])} came to Vorio with a strong team and no federal pipeline. We ran everything for them, from building that first pipeline to their first win. Since then: more than $5.6 million in contract value across 35+ contracts, for seven agencies.</p>
               <div class="case-nums reveal">{case_nums}</div>
-              <p class="case-src">Contract value and win rate from Vorio’s work with McCray Group Ventures. Agency data from public federal records (USAspending).</p>
+              
             </div>
           </div>
         </div>
