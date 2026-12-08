@@ -569,11 +569,17 @@ PROMISE_HTML = """      <section class="promise-band">
 proof_sec = "" if len(PROOF) < 2 else f"""      <section class="section tight bg-ivory"><div class="wrap"><div class="proof-head"><p class="eyebrow">PROOF, NOT PROMISES</p></div><div class="grid g4">{proof_html()}</div></div></section>
 """
 def stages_html():
-    out = ""
-    for key, num, name, line in STAGES:
-        lis = "".join(f'<li><a href="/services/{x["slug"]}">{e(x["name"])}</a></li>' for x in SERVICES if STAGE_OF[x["slug"]] == key)
-        out += f'<div class="stage"><p class="n">{num}</p><h3>{e(name)}</h3><div><p>{e(line)}</p><ul>{lis}</ul></div></div>'
-    return f'<div class="px-stages reveal">{out}</div>'
+    """Home: the five stages as tabs. Click or hover a stage, its services show on the right."""
+    tabs, panels = "", ""
+    for i, (key, num, name, line) in enumerate(STAGES):
+        svcs = [x for x in SERVICES if STAGE_OF[x["slug"]] == key]
+        on = i == 0
+        tabs += (f'<li><button type="button" role="tab" id="st-t{i}" aria-controls="st-p{i}" aria-selected="{"true" if on else "false"}" data-i="{i}">'
+                 f'<span class="n">{num}</span><span class="nm">{e(name)}</span><span class="ct">{len(svcs)} services</span></button></li>')
+        lis = "".join(f'<li><a href="/services/{x["slug"]}"><span><b>{e(x["name"])}</b><small>{e(" · ".join(x["summary"][:3]))}</small></span><i>→</i></a></li>' for x in svcs)
+        panels += (f'<div class="st-panel{" on open" if on else ""}" role="tabpanel" id="st-p{i}" aria-labelledby="st-t{i}" data-i="{i}">'
+                   f'<button type="button" class="st-mob" aria-expanded="{"true" if on else "false"}"><span class="n">{num}</span>{e(name)}<i>+</i></button><p class="st-line">{e(line)}</p><ul>{lis}</ul></div>')
+    return f'<div class="px-tabs reveal"><ol class="st-list" role="tablist" aria-label="GovCon stages">{tabs}</ol><div class="st-panels">{panels}</div></div>'
 
 def rows_html(items):
     """Hairline rows: (number, title, text, extra-html)."""
@@ -639,7 +645,7 @@ home = f"""      <section class="px-hero">
       </section>
       <section class="section bg-white">
         <div class="wrap">
-          {secthead("What we do", "GovCon, from A to Z.\nOne team for all of it.", "Five stages every federal contractor moves through. Start at any of them. We take you to the next.")}
+          {secthead("What we do", "Everything between you and a federal award.", "Five stages, 24 services, one team. Start wherever you are today. We take you to the next stage, and the one after that.")}
           {stages_html()}
           <p style="margin-top:40px"><a class="tl" href="/services/">See all {len(SERVICES)} services <i>→</i></a></p>
         </div>

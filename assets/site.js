@@ -112,3 +112,10 @@ if(rm){const line=rm.querySelector('.rm-line'),steps=[...rm.querySelectorAll('.r
 (()=>{const bc=document.querySelector('.bidcheck');if(!bc)return;const boxes=bc.querySelectorAll('input[type=checkbox]'),b=bc.querySelector('.bc-score b'),v=bc.querySelector('.bc-verdict');
   const upd=()=>{const n=[...boxes].filter(x=>x.checked).length;b.textContent=n;v.textContent=n>=12?' · Bid':n>=9?' · Bid with care':n?' · Think hard':'';v.className='bc-verdict '+(n>=12?'go':n>=9?'mid':'no')};
   boxes.forEach(x=>x.addEventListener('change',upd));})();
+
+// Home stage tabs
+document.querySelectorAll('.px-tabs').forEach(t=>{const bs=[...t.querySelectorAll('[role=tab]')],ps=[...t.querySelectorAll('.st-panel')];
+  const go=i=>{bs.forEach((b,k)=>b.setAttribute('aria-selected',k===i?'true':'false'));ps.forEach((p,k)=>p.classList.toggle('on',k===i))};
+  bs.forEach((b,i)=>{b.addEventListener('click',()=>go(i));b.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches)go(i)});
+    b.addEventListener('keydown',ev=>{if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();const n=(i+(ev.key==='ArrowDown'?1:4))%5;bs[n].focus();go(n)}})});});
+document.querySelectorAll('.st-mob').forEach(b=>b.addEventListener('click',()=>{const p=b.closest('.st-panel'),o=!p.classList.contains('open');p.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}));
