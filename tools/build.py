@@ -25,14 +25,22 @@ PREMIUM_COUNT = "60 submissions a month"                       # e.g. "60 submis
 # Proof: only real, client-approved facts. Each item: (value, label, link or "")
 PROOF = [("500+", "primes and partners in the Vorio network", "")]
 # Team: (name, role, detail). Section is hidden while empty.
-TEAM = []
+TEAM = [  # positions, not names (Boss, 2026-12-08). (position, what they do, photo or "")
+    ("Founder & CEO", "Elijah Stolarski. Former U.S. Navy Aviation Boatswain’s Mate. Leads every client relationship.", "/assets/ceo-now.jpg"),
+    ("Proposal Managers", "Own each bid from compliance matrix to on-time submission.", ""),
+    ("Capture & Bid Analysts", "Screen notices daily and make the bid or no-bid call with you.", ""),
+    ("Pricing Analyst", "Builds every price from real supplier and subcontractor quotes.", ""),
+    ("Certification & Compliance Specialist", "SAM, SBA certifications, CMMC and the paperwork that keeps you eligible.", ""),
+    ("GSA Contracts Specialist", "Schedule offers, modifications and sales reporting.", ""),
+    ("Client Success", "Your day-to-day contact, and your onboarding onto CIDK.", ""),
+]
 # Client spotlight. Public facts only (HigherGov / GovCon in a Box, checked 2026-12-08).
 # ROLE: what Vorio does for them, in one sentence; QUOTE: (text, who) once McCray approves. None hides the line.
 SPOTLIGHT = dict(name="McCray Group Ventures", url="https://mccraygroupventures.com/", where="Charlotte, NC",
                  tag="SBA-certified service-disabled veteran-owned small business",
                  stats=[("2023", "founded"), ("Sep 2024", "first federal award"), ("7", "agencies awarding work"), ("$197K", "largest single award, U.S. Air Force")],
                  agencies=["Veterans Affairs", "Air Force", "Army", "Homeland Security", "Interior", "USDA", "GSA"],
-                 role=None, quote=None)
+                 role="Vorio ran everything for them, from building their first federal pipeline to their first win.", quote=None)
 # CEO: name shown in the CEO section signature. None shows the title only.
 CEO_NAME = "Elijah Stolarski"
 CEO_NAVY = "Aviation Boatswain’s Mate, U.S. Navy, 2017–2020"
@@ -112,7 +120,7 @@ def mega():
         cols += f'<div class="mega-col"><p class="eyebrow">{e(j["label"])}</p><ol>{li}</ol><a class="mega-go" href="{j["path"]}">See the full roadmap →</a></div>'
     cols += ('<div class="mega-col mega-shop"><p class="eyebrow">The one shop</p><ul>'
              f'<li><a href="/services/">All {len(SERVICES)} services</a></li><li><a href="/free-analysis">Free company analysis</a></li>'
-             '<li><a href="/pricing">Prices and bundles</a></li><li><a href="/partners">Partner network</a></li><li><a href="/readiness">Readiness Score quiz</a></li><li><a href="/free-tools">Free tools</a></li></ul></div>')
+             '<li><a href="/pricing">Prices and bundles</a></li><li><a href="/partners">Partner network</a></li><li><a href="/cidk">CIDK software</a></li><li><a href="/readiness">Readiness Score quiz</a></li><li><a href="/free-tools">Free tools</a></li></ul></div>')
     return f'<div class="mega"><div class="mega-in">{cols}</div></div>'
 
 def nav(active):
@@ -154,6 +162,7 @@ def footer():
             <li><a href="/free-analysis">Free company analysis</a></li>
             <li><a href="/partners">Partnerships</a></li>
             <li><a href="/services/">All services</a></li>
+            <li><a href="/cidk">CIDK software</a></li>
             <li><a href="/readiness">Readiness Score quiz</a></li>
             <li><a href="/free-tools">Free GovCon tools</a></li></ul></div>
           <div><p class="lbl">EXPLORE VORIO</p><ul>
@@ -243,6 +252,7 @@ def cta(title, body):
           <h2 style="font-size:clamp(32px,4.2vw,48px);line-height:1.12;margin:16px 0 18px;max-width:900px">{br(title)}</h2>
           <p style="font-size:18px;opacity:.8;max-width:700px;margin-bottom:32px">{e(body)}</p>
           <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">Book a consultation&nbsp;→</a><a class="btn btn-outline-light" href="/free-analysis">Get a free company analysis</a></div>
+          <div class="cta-who"><img src="/assets/ceo-now.jpg" alt="Elijah Stolarski" width="52" height="52" /><p><b>You talk to {e(CEO_NAME or "our founder")}.</b><span>Founder &amp; CEO. Every first call is with him.</span></p></div>
         </div>
       </section>
 """
@@ -323,8 +333,9 @@ def proof_html():
 def team_html():
     if not TEAM:
         return ""
-    cards = "".join(f'<div class="card white"><h3>{e(n)}</h3><p><strong>{e(r)}</strong></p><p>{e(d)}</p></div>' for n, r, d in TEAM)
-    return f'<section class="section"><div class="wrap">{secthead("WHO DOES THE WORK", "The people behind your proposals.")}<div class="grid g4">{cards}</div></div></section>'
+    cards = "".join((f'<div class="card white pos lead"><img src="{ph}" alt="Elijah Stolarski" width="96" height="96" /><p class="cat">POSITION</p><h3>{e(n)}</h3><p>{e(d)}</p></div>' if ph else
+                     f'<div class="card white pos"><p class="cat">POSITION</p><h3>{e(n)}</h3><p>{e(d)}</p></div>') for n, d, ph in TEAM)
+    return f'<section class="section bg-ivory"><div class="wrap">{secthead("WHO DOES THE WORK", "One team. Every stage.", "The roles behind every Vorio client, from the first registration to the contract after the award.")}<div class="grid g4">{cards}</div></div></section>'
 
 ORG_LD = {"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Vorio Advisory", "url": SITE + "/",
           "logo": SITE + "/assets/v-mark.svg", "email": EMAIL,
@@ -407,6 +418,20 @@ PATHS_HTML = paths_html() + """      <section class="quiz-band">
       </section>
 """
 
+CIDK_TEASER = f"""      <section class="section cidk-teaser">
+        <div class="wrap">
+          <div class="ct-grid">
+            <div>
+              <p class="eyebrow">INCLUDED FREE · CIDK</p>
+              <h2>Your whole pipeline,<br />in one workspace.</h2>
+              <p class="lede">Every Vorio client gets free onboarding onto CIDK, our partner software. Notices screened, subs sourced, bids priced and contracts run, from notice to closeout. You see everything we do, live.</p>
+              <div class="actions"><a class="btn btn-primary" href="/cidk">Take the CIDK tour&nbsp;→</a><a class="btn btn-outline" href="/free-analysis">Get onboarded free</a></div>
+            </div>
+            <figure class="ct-shot"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" loading="lazy" /><figcaption>Illustrative data</figcaption></figure>
+          </div>
+        </div>
+      </section>
+"""
 # ---------------------------------------------------------------- HOME
 svc_cards = [
     ("01", "Build your foundation", "SAM registration", "Registration, updates and renewals with a clear view of what is required.", "/services/sam-registration", "Explore registration"),
@@ -499,7 +524,7 @@ home = f"""      <section class="rhero gridbg">
           {feed_html()}
         </div>
       </section>
-      <section class="section" style="padding-top:0">
+{CIDK_TEASER}      <section class="section" style="padding-top:0">
         <div class="wrap">
           {secthead("PRICING", "Monthly proposal packs.\nThe price is on the page.", "One team finds the bids, writes the proposals, prices them with real supplier quotes and gets them submitted. You approve and sign every one.")}
           {packs_html()}
@@ -523,7 +548,7 @@ home = f"""      <section class="rhero gridbg">
           <div class="grid g4 method">{method_html}</div>
         </div>
       </section>
-{team_html()}
+
 {CEO_HTML}      <section class="section">
         <div class="wrap faq-wrap">
           <div><p class="eyebrow">GOOD QUESTIONS. CLEAR ANSWERS.</p><h2>Let’s clear<br />a few things up.</h2><a class="link" href="/contact">Have a different question? Let’s talk →</a></div>
@@ -698,7 +723,10 @@ flow = [("01", "Capture", "Bids sourced from SAM.gov and our capture tools, qual
 about = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / About</p>
-          {secthead("ABOUT VORIO", "Strategic advice.\nEmbedded execution.", "Vorio is a business development partner for small firms going after government and commercial work. We find the bids worth chasing, run the pursuit, and stay until it is won or lost.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          <div class="about-hero">
+            <div>{secthead("ABOUT VORIO", "Strategic advice.\nEmbedded execution.", "Vorio is a business development partner for small firms going after government and commercial work. We find the bids worth chasing, run the pursuit, and stay until it is won or lost.", "h1").replace('<h1>', '<h1 class="page-title">')}</div>
+            <figure class="ah-photo"><img src="/assets/ceo-now.jpg" alt="Elijah Stolarski, Founder and CEO" width="400" height="400" /><img class="ah-then" src="/assets/ceo-navy.jpg" alt="Elijah Stolarski in U.S. Navy uniform" width="480" height="640" /><figcaption><b>{e(CEO_NAME or "")}</b>Founder &amp; CEO · U.S. Navy veteran</figcaption></figure>
+          </div>
         </div>
       </section>
       <section class="section bg-ivory">
@@ -735,7 +763,7 @@ contact = f"""      <section class="pagehero gridbg">
             <div style="display:grid;gap:24px;align-content:start">
               <div><p class="eyebrow">TALK TO US</p><h1 class="page-title" style="margin:16px 0 20px">Let’s find your<br />way forward.</h1>
               <p class="muted" style="font-size:18px">Book 20 minutes, send us a note, or ask for the free company analysis. A person reads every message.</p></div>
-              <div><p class="eyebrow">BOOK A CALL</p><p style="margin:10px 0 0"><a class="btn btn-primary" href="{BOOK_URL}">Pick a time on our calendar&nbsp;→</a></p></div>
+              <div class="book-elijah"><img src="/assets/ceo-now.jpg" alt="Elijah Stolarski" width="72" height="72" /><div><p class="eyebrow">BOOK A CALL WITH ELIJAH</p><p class="muted" style="margin:4px 0 10px">20 minutes with our Founder &amp; CEO.</p><a class="btn btn-primary" href="{BOOK_URL}">Pick a time on our calendar&nbsp;→</a></div></div>
               <div><p class="eyebrow">EMAIL</p><p style="margin-top:4px"><a class="link" style="font-size:18px" href="mailto:{EMAIL}">{EMAIL}</a></p></div>
               {li}
               <div><p class="eyebrow">OFFICE</p><p style="font-size:18px;font-weight:500;margin-top:4px">{e(ADDRESS)}</p></div>
@@ -1006,6 +1034,47 @@ bidcheck = f"""      <section class="pagehero gridbg">
 {cta("Rather we made the call?", "Every Vorio pack includes a bid or no-bid call on each opportunity, made with you.")}"""
 pages.append(write("/bid-checklist", "Bid / No-Bid Checklist for Federal Contracts (Free) | Vorio Advisory",
                    "A free 15-question bid/no-bid checklist for small federal contractors. Use it on screen or print it as a PDF.", bidcheck, "/services/"))
+
+# ---------------------------------------------------------------- CIDK SHOWCASE
+CIDK_MODS = [
+    ("capture", "CAPTURE", "Every notice, read before you get to it.", "New SAM.gov notices are pulled on a schedule and screened as they land: the five Ws, the set-aside, the evaluation method, and a bid or no-bid with a fit score and the reasons.",
+     ["Amendments re-read when a document changes the analysis", "PIEE solicitations and brand-name restrictions flagged", "Your standing instructions tune the screening"]),
+    ("sourcing", "SOURCING", "Subcontractors found, emailed and followed up.", "The scope of work drives a search around the place of performance. RFQs go out from your mailbox, follow-ups fire on a cadence, and quotes are read into a side-by-side comparison.",
+     ["Outreach sends from the right mailbox", "Replies sorted: interested, declined, needs info, quote", "Government addresses blocked before anything sends"]),
+    ("proposals", "PROPOSALS", "Quotes side by side. One bid, one decision.", "Every quote sits beside the others with its lead time and validity. Set the bid, see the margin, mark it submitted and record the outcome.",
+     ["Submission value, decision date and turnaround on every bid", "A win converts into a contract with its subs attached", "Win rate by client without a spreadsheet"]),
+    ("operations", "OPERATIONS", "After the award, the work is still in one place.", "Contracts, task orders, option years, funded against invoiced, a twelve-month cash-flow projection, deliverables, past performance and closeout.",
+     ["A health read on every contract: on track, watch or at risk", "Operations report with projections and P&L, to Excel", "Government contacts and sub compliance on the record"]),
+    ("intelligence", "INTELLIGENCE", "Know the incumbent before you bid.", "The incumbent from the notice, USAspending and FPDS, with the last award, when it ends and the offers it drew. A contract radar tracks awards coming due.",
+     ["Incumbent, last award, contract end and offers received", "Get notified when a watched contract’s recompete posts", "Competitors matched by UEI with lifetime obligations"]),
+]
+mods = ""
+for i, (img, tag, h, d, pts) in enumerate(CIDK_MODS):
+    li = "".join(f"<li>{e(x)}</li>" for x in pts)
+    mods += f"""<div class="cm{' flip' if i % 2 else ''} reveal">
+            <div class="cm-txt"><p class="eyebrow">0{i+1} · {tag}</p><h2>{e(h)}</h2><p>{e(d)}</p><ul class="ticks check">{li}</ul></div>
+            <figure class="cm-img"><img src="/assets/cidk/{img}.jpg" alt="CIDK {tag.lower()} screen (illustrative data)" loading="lazy" /></figure>
+          </div>"""
+cidk = f"""      <section class="pagehero gridbg cidk-hero">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / CIDK</p>
+          {secthead("CIDK · CENTRALIZED INTEGRATED DATA KNOWLEDGE", "Win federal work\nwithout the grind.", "CIDK pulls the notices from SAM.gov, screens the ones that fit you, finds and emails the subcontractors, tracks the bid and runs the contract after the award. Every Vorio client is onboarded free.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          <div class="actions"><a class="btn btn-primary" href="/free-analysis">Get free CIDK onboarding&nbsp;→</a><a class="btn btn-outline-light" href="{BOOK_URL}">See it on a call</a></div>
+          <figure class="cidk-dash"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" /><figcaption>Illustrative data</figcaption></figure>
+        </div>
+      </section>
+      <section class="section cidk-mods">
+        <div class="wrap">{mods}</div>
+      </section>
+      <section class="section bg-pale">
+        <div class="wrap">
+          {secthead("WHERE THE WORK IS", "The whole book of work, on one map.", "Every opportunity pinned to its place of performance, coloured by stage, with the team on it. Pins pulse when a deadline is close.")}
+          <figure class="cm-img wide reveal"><img src="/assets/cidk/map.jpg" alt="CIDK map of opportunities (illustrative data)" loading="lazy" /></figure>
+        </div>
+      </section>
+{cta("Want CIDK running for your business?", "Onboarding is free for every Vorio client, and it starts with the free company analysis.")}"""
+pages.append(write("/cidk", "CIDK: Federal Pipeline Software, Free for Vorio Clients | Vorio Advisory",
+                   "CIDK screens SAM.gov notices, sources subcontractors, compares quotes and runs contracts after award. Free onboarding for every Vorio client.", cidk, "/services/"))
 
 # ---------------------------------------------------------------- PRIVACY, 404
 privacy = f"""      <section class="section">

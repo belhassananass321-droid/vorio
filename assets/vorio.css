@@ -626,3 +626,46 @@ a.card:hover .link,.link:hover{letter-spacing:.02em}
 .sp-stats span{font-size:14px;opacity:.7}
 .sp-src{font-size:12px;color:var(--slate);margin-top:10px}
 @media (max-width:860px){.sp-card{grid-template-columns:1fr;padding:32px}}
+
+/* ================= v8: CIDK showcase, Elijah photos, positions ================= */
+.cidk-teaser{background:linear-gradient(180deg,#fff,var(--pale))}
+.ct-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.ct-grid h2{font-size:clamp(32px,3.8vw,48px);line-height:1.1;margin:12px 0 16px}
+.ct-shot,.cidk-dash{margin:0;position:relative;perspective:1600px}
+.ct-shot img,.cidk-dash img{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 40px 80px rgba(11,29,54,.25),0 0 0 1px rgba(11,29,54,.06);transform:rotateY(-8deg) rotateX(4deg);transition:transform .8s cubic-bezier(.2,.7,.2,1);animation:floaty 7s ease-in-out infinite}
+.ct-shot:hover img,.cidk-dash:hover img{transform:none;animation-play-state:paused}
+@keyframes floaty{50%{translate:0 -10px}}
+.ct-shot figcaption,.cidk-dash figcaption{font-family:var(--mono);font-size:11px;color:var(--slate);text-align:right;margin-top:14px}
+.cidk-dash{margin-top:48px;max-width:1100px}
+.cidk-dash img{transform:rotateX(10deg);box-shadow:0 50px 100px rgba(0,0,0,.45)}
+.cidk-dash figcaption{color:rgba(255,255,255,.5)}
+.cm{display:grid;grid-template-columns:.85fr 1.15fr;gap:60px;align-items:center;padding:56px 0;border-bottom:1px solid var(--line)}
+.cm:last-child{border-bottom:0}
+.cm.flip .cm-txt{order:2}
+.cm h2{font-size:clamp(28px,3vw,38px);line-height:1.15;margin:10px 0 14px}
+.cm-txt>p:not(.eyebrow){color:var(--slate);font-size:17px}
+.cm-img{margin:0;border-radius:12px;overflow:hidden;box-shadow:0 30px 60px rgba(11,29,54,.14);transition:transform .5s,box-shadow .5s}
+.cm-img:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 40px 80px rgba(11,29,54,.2)}
+.cm-img img{width:100%;height:auto;display:block}
+.cm-img.wide{max-width:1200px;margin:10px auto 0}
+.cm.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}
+.cm.reveal.in{opacity:1;transform:none}
+@media (max-width:900px){.ct-grid,.cm{grid-template-columns:1fr;gap:28px}.cm.flip .cm-txt{order:0}}
+.cta-who{display:flex;align-items:center;gap:14px;margin-top:30px}
+.cta-who img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.4)}
+.cta-who p{margin:0;display:flex;flex-direction:column;font-size:15px}
+.cta-who span{opacity:.65;font-size:13px}
+.about-hero{display:grid;grid-template-columns:1.3fr .7fr;gap:56px;align-items:center}
+.ah-photo{position:relative;margin:0;justify-self:end;width:min(320px,100%)}
+.ah-photo img{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.ah-photo .ah-then{position:absolute;width:44%;left:-26%;bottom:-8%;filter:grayscale(1);border:4px solid var(--navy);transform:rotate(-5deg);animation:floaty 6s ease-in-out infinite}
+.ah-photo figcaption{margin-top:16px;font-size:14px;opacity:.75;display:flex;flex-direction:column;text-align:right}
+.ah-photo figcaption b{font-size:18px;opacity:1}
+@media (max-width:860px){.about-hero{grid-template-columns:1fr}.ah-photo{justify-self:center}}
+.book-elijah{display:flex;gap:18px;align-items:center}
+.book-elijah img{width:72px;height:72px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px rgba(30,107,255,.25)}
+.pos.lead{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pos.lead p{color:rgba(255,255,255,.75)}
+.pos.lead .cat{color:#8fb3ff}
+.pos img{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.3)}
+@media (prefers-reduced-motion:reduce){.cm.reveal{opacity:1;transform:none}}
