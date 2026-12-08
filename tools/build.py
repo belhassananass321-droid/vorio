@@ -24,7 +24,7 @@ PROOF = [("500+", "primes and partners in the Vorio network", "")]
 # Team: (name, role, detail). Section is hidden while empty.
 TEAM = []
 # CEO: name shown in the CEO section signature. None shows the title only.
-CEO_NAME = None
+CEO_NAME = "Elijah Stolarski"
 CEO_NAVY = "Aviation Boatswain’s Mate, U.S. Navy, 2017–2020"
 # --------------------------------------------------------------------------
 
@@ -314,15 +314,15 @@ ceo_sig = f'<i class="signature">{e(CEO_NAME or "[ Signature ]")}</i>{e(CEO_NAME
 CEO_HTML = f"""      <section class="section bg-ivory" id="ceo">
         <div class="wrap ceo">
           <div class="ceo-photos">
-            <figure class="then"><img src="/assets/ceo-navy.jpg" alt="Vorio's CEO in U.S. Navy uniform" width="480" height="640" /><figcaption>THEN · {e(CEO_NAVY.upper())}</figcaption></figure>
-            <figure class="now"><img src="/assets/ceo-now.jpg" alt="Vorio's CEO today" width="400" height="400" /><figcaption>NOW · FOUNDER &amp; CEO</figcaption></figure>
+            <figure class="then"><img src="/assets/ceo-navy.jpg" alt="{e(CEO_NAME or 'Vorio’s CEO')} in U.S. Navy uniform" width="480" height="640" /><figcaption>THEN · {e(CEO_NAVY.upper())}</figcaption></figure>
+            <figure class="now"><img src="/assets/ceo-now.jpg" alt="{e(CEO_NAME or 'Vorio’s CEO')} today" width="400" height="400" /><figcaption>NOW · FOUNDER &amp; CEO</figcaption></figure>
           </div>
           <div>
             <p class="eyebrow">A WORD FROM THE CEO</p>
-            <blockquote>I helped contractors on the carrier deck. I still help them now.</blockquote>
+            <blockquote>I helped contractors on the flight deck. I still help them now.</blockquote>
             <div class="letter">
               <p>Dear business owner,</p>
-              <p>My first days on an aircraft carrier, as an Aviation Boatswain’s Mate in the U.S. Navy, were also my first time working alongside contractors. The small businesses that kept the ship running came aboard to fix, supply and maintain, and part of my job was helping them get what they needed to do theirs.</p>
+              <p>My first days on the Navy’s big fighter-jet carriers, as an Aviation Boatswain’s Mate, were also my first time working alongside contractors. The small businesses that kept the ship running came aboard to fix, supply and maintain, and part of my job was helping them get what they needed to do theirs.</p>
               <p>I noticed something then that I have never forgotten. The firms doing the best work were rarely the ones winning the most contracts. They were too busy doing the job to chase the next bid.</p>
               <p>That is why I started Vorio. I helped them back then, and I still help them now. Today the help comes earlier: we find the bids worth your time, price them with real supplier quotes, write them and get them in on time. You approve and sign.</p>
               <p>We put our prices on this website because you should know what you are buying before you call. And we grow when you grow. That is the deal, and it is the only one I would want.</p>
