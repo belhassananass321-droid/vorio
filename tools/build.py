@@ -178,6 +178,7 @@ def footer():
 def write(path, title, desc, body, active=None, ld=None):
     for k in ('class="grid ', 'class="packs"', 'class="head"', 'class="faq"', 'class="strip"', 'class="ceo"'):
         body = body.replace(k, k[:-1] + ' reveal"' if k.endswith('"') else k.replace('grid ', 'grid reveal '))
+    body = re.sub(r'<p class="eyebrow"( style="[^"]*")?>([^<]*)</p>', lambda m: f'<p class="kicker"{m.group(1) or ""}>{label_case(m.group(2))}</p>', body)
     out = head(title, desc, path, ld) + nav(active) + body + footer()
     if BOOK_URL.startswith("http"):
         out = out.replace(f'href="{BOOK_URL}"', f'href="{BOOK_URL}" target="_blank" rel="noopener"')
@@ -187,12 +188,38 @@ def write(path, title, desc, body, active=None, ld=None):
         f.write(out)
     return path
 
+KEEP_CAPS = {"CIDK", "GSA", "SAM", "SBA", "CMMC", "SBIR", "STTR", "UEI", "NAICS", "CEO"}
+def label_case(t):
+    """Section labels in sentence case, keeping acronyms."""
+    if not t.isupper():
+        return t
+    words = []
+    for i, w in enumerate(t.split(" ")):
+        core = w.strip("?.,:·()")
+        if core in ("GOVCON",):
+            w = w.replace(core, "GovCon")
+        elif core == "VORIO":
+            w = w.replace(core, "Vorio")
+        elif core in ("SAM.GOV",):
+            w = w.replace(core, "SAM.gov")
+        elif core in KEEP_CAPS:
+            pass
+        else:
+            w = w.lower()
+            if i == 0 or (words and words[-1] == "·"):
+                w = w[:1].upper() + w[1:]
+        words.append(w)
+    out = " ".join(words)
+    for a, b in (("Path a ", "Path A "), ("Linkedin", "LinkedIn"), (" elijah", " Elijah"), ("Vorio / north", "Vorio / North"), ("Path b ", "Path B "), ("Centralized integrated data knowledge", "Centralized Integrated Data Knowledge")):
+        out = out.replace(a, b)
+    return out
+
 def secthead(eyebrow, title, lede=None, h="h2"):
-    eyebrow = re.sub(r"^\d\d / ", "", eyebrow)  # numbering comes from CSS counters now
+    eyebrow = label_case(re.sub(r"^\d\d / ", "", eyebrow))  # numbering comes from CSS counters now
     l = f'<p class="lede">{e(lede)}</p>' if lede else ""
     if h == "h1":
-        return f'<div class="phead"><h1>{br(title)}</h1><div class="sub"><p class="eyebrow">{e(eyebrow)}</p>{l}</div></div>'
-    return f'<div class="head"><p class="eyebrow">{e(eyebrow)}</p><div><h2>{br(title)}</h2>{l}</div></div>'
+        return f'<div class="phead"><p class="kicker">{e(eyebrow)}</p><h1>{br(title)}</h1><div class="sub">{l}</div></div>'
+    return f'<div class="head{"" if lede else " solo"}"><p class="kicker"><span>{e(eyebrow)}</span></p><h2>{br(title)}</h2>{l}</div>'
 
 def faq_html(items):
     return '<div class="faq">' + "".join(
@@ -580,10 +607,9 @@ agencies = "".join(f"<span>{e(a)}</span>" for a in sp["agencies"])
 partner_rows = rows_html([(f"0{i+1}", t, d, f'<p class="best">Best for: {e(b)}</p>') for i, (t, d, f, b) in enumerate(PARTNER_OPTS)])
 home = f"""      <section class="px-hero">
         <div class="wrap">
-          <img class="hero-star" src="/assets/star.svg" alt="" width="22" height="34" />
+          <p class="kicker hero-kick"><img class="hero-star" src="/assets/star.svg" alt="" width="16" height="24" />Veteran-led GovCon advisory</p>
           <h1><span class="ln"><span>Direction that</span></span><span class="ln"><span class="grad">wins work.</span></span></h1>
           <div class="hero-sub reveal">
-            <p class="eyebrow">GovCon advisory<br />Veteran-led</p>
             <p class="lede">Small contractors rarely lose federal work on capability. They lose it to time, paperwork and process. Vorio carries that load, from registration to award, so your team stays on the work it does best.</p>
             <div class="acts"><a class="btn btn-primary" href="{BOOK_URL}">Book a consultation <i>→</i></a><a class="tl" href="/free-analysis">Get a free company analysis <i>→</i></a></div>
           </div>
@@ -596,7 +622,7 @@ home = f"""      <section class="px-hero">
         </div>
       </section>
       <section class="section tight">
-        <div class="wrap"><div class="agencies reveal"><span class="eyebrow">Our clients win work with</span>{agencies}</div></div>
+        <div class="wrap"><div class="agencies reveal"><span class="kicker">Our clients win work with</span>{agencies}</div></div>
       </section>
       <section class="section" style="padding-top:clamp(40px,5vw,72px)">
         <div class="wrap">

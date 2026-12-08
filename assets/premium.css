@@ -405,3 +405,35 @@ a.card:hover h3{color:var(--blue)}
 .ceo-photos img{filter:none}
 @media (max-width:1000px){.svc-hero,.faq-wrap{grid-template-columns:1fr}}
 @media (max-width:960px){.nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--paper)}}
+/* v2 section heads (Boss 2026-12-08): no side labels. Kicker above the headline, lede beside it. */
+.kicker{display:flex;align-items:center;gap:14px;font-family:var(--display);font-size:16px;font-weight:500;letter-spacing:-.01em;color:var(--ink);margin:0 0 26px}
+.head .kicker::before{content:counter(sec,decimal-leading-zero);font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums}
+.head .kicker span::before{content:"";display:inline-block;width:32px;height:1px;background:currentColor;opacity:.3;vertical-align:middle;margin-right:14px}
+.dark .kicker{color:var(--paper)}.dark .head .kicker::before{color:var(--blue-soft)}
+.head{grid-template-columns:7fr 5fr;column-gap:var(--gut);row-gap:0;align-items:end;border-top:0;padding-top:0}
+.head .kicker{grid-column:1/-1}
+.head h2{grid-column:1}
+.head .lede{grid-column:2;margin:0;padding-bottom:.35em;font-size:18px}
+.head.solo h2{grid-column:1/-1}
+.split .head,.faq-wrap .head,.cm .head{grid-template-columns:1fr}
+.split .head .lede,.faq-wrap .head .lede,.cm .head .lede{grid-column:1;margin-top:22px;padding:0}
+@media (max-width:860px){.head{grid-template-columns:1fr}.head .lede{grid-column:1;margin-top:22px;padding:0}}
+.phead .kicker{margin-bottom:30px;color:var(--slate)}
+.phead .sub{display:block;border-top:0;padding-top:0;margin-top:clamp(28px,3.5vw,44px)}
+.phead .sub:empty{display:none}
+.phead .sub .lede{max-width:660px}
+.hero-kick{margin-bottom:44px;gap:12px;color:var(--ink-2)}
+.hero-kick .hero-star{width:16px;margin:0}
+.hero-sub{grid-template-columns:7fr 5fr}
+.hero-sub .lede{max-width:640px}
+.hero-sub .acts{align-items:flex-start;padding-top:6px}
+.kicker{font-size:15.5px}
+.summary .kicker{color:var(--blue-soft);font-size:14px;margin:0 0 10px}
+.yah .kicker{margin:0;font-size:14px;color:var(--slate)}
+.pagehero .kicker{color:var(--slate)}
+.dark .kicker,.px-close .kicker{color:#AEB7C4}
+.split .kicker,.faq-wrap .kicker{margin-bottom:16px}
+.agencies .kicker{margin:0 8px 0 0;color:var(--slate);font-size:15px}
+.px-case .kicker{margin:18px 0 0!important;font-size:14px;color:var(--slate)}
+.card .kicker{margin:0;font-size:14px;color:var(--slate)}
+.rm-body .kicker{margin:0;font-size:14px;color:var(--blue)}
