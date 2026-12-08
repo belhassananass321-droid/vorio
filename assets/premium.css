@@ -481,3 +481,7 @@ a.card:hover h3{color:var(--blue)}
   .st-panel.open .st-mob i{transform:rotate(45deg)}
   .st-panel a small{display:none}.st-panel a{padding:14px 0}
   .st-panel+.st-panel{border-top:1px solid var(--rule)}}
+/* original Vorio logo restored (Boss 2026-12-08) */
+.brand img{width:36px;height:auto}
+.brand-text b{display:block;font-family:Manrope,var(--sans);font-weight:500;font-size:27px;letter-spacing:-.02em;line-height:1}
+.brand-text small{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:8px;letter-spacing:.55em;margin-top:5px}
