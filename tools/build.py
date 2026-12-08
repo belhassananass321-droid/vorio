@@ -38,7 +38,7 @@ TEAM = [  # positions, not names (Boss, 2026-12-08). (position, what they do, ph
 # ROLE: what Vorio does for them, in one sentence; QUOTE: (text, who) once McCray approves. None hides the line.
 SPOTLIGHT = dict(name="McCray Group Ventures", url="https://mccraygroupventures.com/", where="Charlotte, NC",
                  tag="SBA-certified service-disabled veteran-owned small business",
-                 stats=[("$5.6M+", "in contract value"), ("35+", "contracts won"), ("7", "agencies awarding work"), ("$197K", "largest single award, U.S. Air Force")],
+                 stats=[("$5.6M+", "in contract value"), ("35+", "contracts won"), ("7", "agencies awarding work"), ("30%", "win rate")],
                  agencies=["Veterans Affairs", "Air Force", "Army", "Homeland Security", "Interior", "USDA", "GSA"],
                  role="Vorio ran everything for them, from building their first federal pipeline to their first win.", quote=None)
 # CEO: name shown in the CEO section signature. None shows the title only.
@@ -372,7 +372,7 @@ def spotlight_html():
             </div>
             <div class="sp-stats">{stats}</div>
           </div>
-          <p class="sp-src">Contract value from Vorio’s work with McCray Group Ventures. Agency and largest-award data from public federal records (USAspending).</p>
+          <p class="sp-src">Contract value and win rate from Vorio’s work with McCray Group Ventures. Agency data from public federal records (USAspending).</p>
         </div>
       </section>
 """
@@ -567,6 +567,8 @@ sp = SPOTLIGHT
 def _num(v):
     if v == "$5.6M+":
         return '<b>$5.6M+</b>'
+    if v.endswith("%") and v[:-1].isdigit():
+        return f'<b data-count="{v[:-1]}" data-post="%">{v}</b>'
     if v.endswith("+") and v[:-1].isdigit():
         return f'<b data-count="{v[:-1]}" data-post="+">{v}</b>'
     if v.isdigit():
@@ -590,7 +592,7 @@ home = f"""      <section class="px-hero">
             <div><b data-count="500" data-post="+">500+</b><span>primes and partners in the Vorio network</span></div>
             <div><b data-count="{len(SERVICES)}">{len(SERVICES)}</b><span>GovCon services, one accountable team</span></div>
             <div><b>5</b><span>stages, from first registration to scale</span></div>
-            <div><b>$0</b><span>to start: a free company analysis</span></div>
+            <div><b data-count="20" data-post=" min">20 min</b><span>with the founder. You leave with a plan, free.</span></div>
           </div>
         </div>
       </section>
@@ -605,7 +607,7 @@ home = f"""      <section class="px-hero">
             <div>
               <p class="big reveal">{e(sp["name"])} came to Vorio with a strong team and no federal pipeline. We ran everything for them, from building that first pipeline to their first win. Since then: more than $5.6 million in contract value across 35+ contracts, for seven agencies.</p>
               <div class="case-nums reveal">{case_nums}</div>
-              <p class="case-src">Contract value from Vorio’s work with McCray Group Ventures. Agency and largest-award data from public federal records (USAspending).</p>
+              <p class="case-src">Contract value and win rate from Vorio’s work with McCray Group Ventures. Agency data from public federal records (USAspending).</p>
             </div>
           </div>
         </div>
