@@ -603,3 +603,4 @@ a.card:hover .link,.link:hover{letter-spacing:.02em}
 .bc-sec li input:checked+span{color:var(--slate);text-decoration:line-through;text-decoration-color:rgba(30,107,255,.5)}
 @media print{.nav,.footer,.dark,.actions,.bc-score,.spark,.pagehero::before,.pagehero::after{display:none!important}.pagehero{background:#fff!important;color:var(--navy)!important;padding:10px 0!important}.pagehero *{color:var(--navy)!important}}
 @media (max-width:760px){.quiz-band .btn{margin-left:0}}
+.quiz-result,.quiz{scroll-margin-top:110px}
