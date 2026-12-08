@@ -28,13 +28,21 @@ document.querySelectorAll('form.js-send').forEach(form=>{
     const btn=form.querySelector('button[type="submit"]');
     const show=(msg,err)=>{if(note){note.textContent=msg;note.hidden=false;note.classList.toggle('err',!!err);}};
     if(btn)btn.disabled=true;
+    let res,data={};
     try{
-      const res=await fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)});
-      const data=await res.json().catch(()=>({}));
-      if(!res.ok||String(data.success)==='false')throw new Error('send failed');
+      res=await fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)});
+      data=await res.json().catch(()=>({}));
+    }catch(err){
+      // Network blocked (for example inside an embedded preview): send the form the classic way in a new tab.
+      try{form.target='_blank';HTMLFormElement.prototype.submit.call(form);
+        show('Almost there: confirm your message on the page that just opened in a new tab.');if(btn)btn.disabled=false;return;}catch(e2){}
+    }
+    try{
+      if(!res||!res.ok||String(data.success)==='false')throw new Error((data&&data.message)||'send failed');
       show(form.dataset.ok||'Received. We will reply within one business day.');
       form.reset();
     }catch(err){
+      console.warn('Form not sent:',err.message);
       show('Something went wrong and your message was not sent. Please email elijah@vorioadvisory.com.',true);
     }finally{if(btn)btn.disabled=false;}
   });
