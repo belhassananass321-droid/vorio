@@ -584,7 +584,7 @@ home = f"""      <section class="px-hero">
           <h1><span class="ln"><span>Direction that</span></span><span class="ln"><span class="grad">wins work.</span></span></h1>
           <div class="hero-sub reveal">
             <p class="eyebrow">GovCon advisory<br />Veteran-led</p>
-            <p class="lede">Vorio is the outsourced GovCon team for small federal contractors. We register and certify you, find the bids worth your time, price them with real supplier quotes and get them in on time. You approve and sign.</p>
+            <p class="lede">Small contractors rarely lose federal work on capability. They lose it to time, paperwork and process. Vorio carries that load, from registration to award, so your team stays on the work it does best.</p>
             <div class="acts"><a class="btn btn-primary" href="{BOOK_URL}">Book a consultation <i>→</i></a><a class="tl" href="/free-analysis">Get a free company analysis <i>→</i></a></div>
           </div>
           <div class="facts reveal">
