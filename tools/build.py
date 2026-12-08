@@ -34,11 +34,11 @@ TEAM = [  # positions, not names (Boss, 2026-12-08). (position, what they do, ph
     ("GSA Contracts Specialist", "Schedule offers, modifications and sales reporting.", ""),
     ("Client Success", "Your day-to-day contact, and your onboarding onto CIDK.", ""),
 ]
-# Client spotlight. Public facts only (HigherGov / GovCon in a Box, checked 2026-12-08).
+# Client spotlight. $5.6M+ / 35+ contracts from Boss (2026-12-08); agencies and $197K from public records.
 # ROLE: what Vorio does for them, in one sentence; QUOTE: (text, who) once McCray approves. None hides the line.
 SPOTLIGHT = dict(name="McCray Group Ventures", url="https://mccraygroupventures.com/", where="Charlotte, NC",
                  tag="SBA-certified service-disabled veteran-owned small business",
-                 stats=[("2023", "founded"), ("Sep 2024", "first federal award"), ("7", "agencies awarding work"), ("$197K", "largest single award, U.S. Air Force")],
+                 stats=[("$5.6M+", "in contract value"), ("35+", "contracts won"), ("7", "agencies awarding work"), ("$197K", "largest single award, U.S. Air Force")],
                  agencies=["Veterans Affairs", "Air Force", "Army", "Homeland Security", "Interior", "USDA", "GSA"],
                  role="Vorio ran everything for them, from building their first federal pipeline to their first win.", quote=None)
 # CEO: name shown in the CEO section signature. None shows the title only.
@@ -366,13 +366,13 @@ def spotlight_html():
               <h2>{e(sp["name"])}</h2>
               <p class="sp-tag">{e(sp["tag"])} · {e(sp["where"])}</p>
               {role}{q}
-              <p class="sp-line">Founded in 2023. First federal award within a year. Now winning work across seven agencies.</p>
+              <p class="sp-line">More than $5.6 million in contract value across 35+ contracts, with work for seven agencies.</p>
               <div class="sp-ag">{ag}</div>
               <a class="link" href="{sp["url"]}" target="_blank" rel="noopener">Visit {e(sp["name"])} →</a>
             </div>
             <div class="sp-stats">{stats}</div>
           </div>
-          <p class="sp-src">Award data from public federal records (USAspending via HigherGov).</p>
+          <p class="sp-src">Contract value from Vorio’s work with McCray Group Ventures. Agency and largest-award data from public federal records (USAspending).</p>
         </div>
       </section>
 """
@@ -565,6 +565,10 @@ def px_paths():
 
 sp = SPOTLIGHT
 def _num(v):
+    if v == "$5.6M+":
+        return '<b>$5.6M+</b>'
+    if v.endswith("+") and v[:-1].isdigit():
+        return f'<b data-count="{v[:-1]}" data-post="+">{v}</b>'
     if v.isdigit():
         return f'<b data-count="{v}">{v}</b>'
     if v.startswith("$") and v.endswith("K"):
@@ -595,13 +599,13 @@ home = f"""      <section class="px-hero">
       </section>
       <section class="section" style="padding-top:clamp(40px,5vw,72px)">
         <div class="wrap">
-          {secthead("Client story", "From founding to federal\nawards in a year.")}
+          {secthead("Client story", "$5.6M+ in contract value,\nand counting.")}
           <div class="px-case">
             <div class="reveal"><a href="{sp["url"]}" target="_blank" rel="noopener"><img class="case-logo" src="/assets/mccray-logo.png" alt="{e(sp["name"])}" width="200" height="80" /></a><p class="eyebrow" style="margin-top:18px">SDVOSB · {e(sp["where"])}</p></div>
             <div>
-              <p class="big reveal">{e(sp["name"])} came to Vorio with a strong team and no federal pipeline. We ran everything for them, from building that first pipeline to their first win. Today they deliver for seven agencies.</p>
+              <p class="big reveal">{e(sp["name"])} came to Vorio with a strong team and no federal pipeline. We ran everything for them, from building that first pipeline to their first win. Since then: more than $5.6 million in contract value across 35+ contracts, for seven agencies.</p>
               <div class="case-nums reveal">{case_nums}</div>
-              <p class="case-src">Award data from public federal records (USAspending).</p>
+              <p class="case-src">Contract value from Vorio’s work with McCray Group Ventures. Agency and largest-award data from public federal records (USAspending).</p>
             </div>
           </div>
         </div>
