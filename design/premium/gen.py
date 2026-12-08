@@ -14,7 +14,7 @@ def head(title, cur):
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>{e(title)}</title><link rel="icon" href="assets/v-mark.svg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=IBM+Plex+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Unbounded:wght@700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Unbounded:wght@700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="assets/p.css"/></head><body>
 <header class="hd"><div class="wrap">
 <a class="brand" href="index.html" aria-label="Vorio Advisory home"><img src="assets/v-mark.svg" alt=""/><span><b>VORI{CO}</b><small>ADVISORY</small></span></a>
