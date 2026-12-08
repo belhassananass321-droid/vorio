@@ -41,5 +41,19 @@ document.querySelectorAll('form.js-send').forEach(form=>{
 });
 
 // Reveal sections as they scroll into view
-const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12}):null;
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>t.classList.add('done'),1400);}}),{threshold:.12}):null;
 document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in'));
+
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Count-up numbers
+const counters=document.querySelectorAll('[data-count]');
+const runCount=el=>{const end=+el.dataset.count,pre=el.dataset.pre||'',post=el.dataset.post||'';const t0=performance.now(),d=1600;
+  const step=t=>{const k=Math.min(1,(t-t0)/d),v=Math.round(end*(1-Math.pow(1-k,3)));el.textContent=pre+v+post;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+if(!reduce)counters.forEach(el=>{el.textContent=(el.dataset.pre||'')+'0'+(el.dataset.post||'');setTimeout(()=>runCount(el),900)});
+// Cursor spotlight on cards
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+// Twinkling sparks in dark sections
+if(!reduce)document.querySelectorAll('.dark,.pagehero,.rhero').forEach(sec=>{for(let i=0;i<14;i++){const s=document.createElement('i');s.className='spark';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=(-Math.random()*5)+'s';s.style.animationDuration=(3+Math.random()*4)+'s';sec.appendChild(s)}});
+// Nav shadow on scroll
+const navEl=document.querySelector('.nav');
+if(navEl)window.addEventListener('scroll',()=>navEl.classList.toggle('scrolled',scrollY>8),{passive:true});

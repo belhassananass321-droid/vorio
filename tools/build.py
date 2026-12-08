@@ -250,6 +250,43 @@ HOME_FAQ = [
     ("What is CIDK?", "Vorio’s partner software. Your pipeline, bids and deadlines live there, and you get a login from day one."),
 ]
 
+def network_svg(seed=7, n=34, w=560, h=460):
+    import random, math
+    rnd = random.Random(seed)
+    pts = [(w/2, h/2)]
+    while len(pts) < n:
+        x, y = rnd.uniform(24, w-24), rnd.uniform(24, h-24)
+        if all(math.dist((x, y), q) > 52 for q in pts):
+            pts.append((x, y))
+    lines, pulses = [], []
+    for i, a in enumerate(pts):
+        near = sorted(range(len(pts)), key=lambda j: math.dist(a, pts[j]))[1:3]
+        for j in near:
+            if i < j or i == 0:
+                b = pts[j]
+                lines.append(f'<line x1="{a[0]:.0f}" y1="{a[1]:.0f}" x2="{b[0]:.0f}" y2="{b[1]:.0f}"/>')
+    for j in sorted(range(1, len(pts)), key=lambda j: math.dist(pts[0], pts[j]))[:7]:
+        b = pts[j]; d = rnd.uniform(0, 3)
+        pulses.append(f'<line class="pulse" style="animation-delay:-{d:.1f}s" x1="{w/2:.0f}" y1="{h/2:.0f}" x2="{b[0]:.0f}" y2="{b[1]:.0f}"/>')
+    dots = "".join(f'<circle class="node" style="animation-delay:-{rnd.uniform(0,4):.1f}s" cx="{x:.0f}" cy="{y:.0f}" r="{rnd.choice([3,3,4,5])}"/>' for x, y in pts[1:])
+    return (f'<svg class="netmap" viewBox="0 0 {w} {h}" role="img" aria-label="Vorio network of primes and partners">'
+            f'<g class="links">{"".join(lines)}</g><g class="pulses">{"".join(pulses)}</g><g>{dots}</g>'
+            f'<circle class="hub-ring" cx="{w/2:.0f}" cy="{h/2:.0f}" r="26"/><circle class="hub" cx="{w/2:.0f}" cy="{h/2:.0f}" r="14"/>'
+            f'<path transform="translate({w/2-6.5:.1f},{h/2-10:.1f}) scale(.5)" d="M13 0L15.9 13.1L26 16L15.9 18.9L13 40L10.1 18.9L0 16L10.1 13.1Z" fill="#fff"/></svg>')
+
+FEED = [("SDVOSB", "VA Medical Center · HVAC preventive maintenance", "NAICS 238220", "BID"),
+        ("8(a)", "Army · Help desk and IT support", "NAICS 541519", "BID"),
+        ("WOSB", "DHS · Instructor-led training", "NAICS 611430", "REVIEW"),
+        ("HUBZone", "USDA · Grounds maintenance", "NAICS 561730", "BID"),
+        ("Small business", "Air Force · Custodial services", "NAICS 561720", "BID"),
+        ("SDVOSB", "Navy · Fire alarm inspection", "NAICS 238210", "NO BID"),
+        ("Total small business", "GSA · Office furniture install", "NAICS 238390", "BID"),
+        ("WOSB", "Interior · Facilities support", "NAICS 561210", "REVIEW")]
+def feed_html():
+    rows = "".join(f'<li><span class="sa">{e(a)}</span><b>{e(t)}</b><span class="nc">{e(c)}</span><span class="dec d-{d.replace(" ", "").lower()}">{d}</span></li>' for a, t, c, d in FEED)
+    return f'<div class="feed" aria-hidden="true"><ul class="feed-track">{rows}{rows}</ul></div>'
+
+
 pages = []
 
 # ---------------------------------------------------------------- HOME
@@ -311,10 +348,10 @@ home = f"""      <section class="rhero gridbg">
         <div class="wrap">
           <div>
             <span class="pill"><i></i>Now taking new clients for spring bid season</span>
-            <h1>Direction that<br /><em>wins work.</em></h1>
+            <h1 class="words"><span>Direction</span> <span>that</span><br /><em><span>wins</span> <span>work.</span></em></h1>
             <p class="body">Your outsourced proposal team for federal contracts. We find the bids you can win, price them with real supplier quotes and get them in on time. You approve and sign.</p>
             <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">Book a consultation&nbsp;→</a><a class="btn btn-outline-light" href="/free-analysis">Get a free company analysis</a></div>
-            <div class="hstats"><div><b>$8K</b><span>a month for 30 proposals</span></div><div><b>500+</b><span>primes and partners</span></div><div><b>$0</b><span>to start: free analysis</span></div></div>
+            <div class="hstats"><div><b data-count="8" data-pre="$" data-post="K">$8K</b><span>a month for 30 proposals</span></div><div><b data-count="500" data-post="+">500+</b><span>primes and partners</span></div><div><b>$0</b><span>to start: free analysis</span></div></div>
           </div>
           <div class="radar" aria-hidden="true">
             <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div>
@@ -345,6 +382,13 @@ home = f"""      <section class="rhero gridbg">
           <p style="margin-top:28px"><a class="link" href="/services/">See all {len(SERVICES)} services →</a></p>
         </div>
       </section>
+      <section class="section dark gridbg">
+        <div class="wrap split" style="align-items:center">
+          <div>{secthead("ON THE RADAR", "Hundreds of notices a week.\nWe bring you the few worth bidding.", "Every opportunity gets checked against your NAICS codes, set-asides and capacity, then a straight call: bid, review or no bid. The feed shows illustrative examples.")}
+            <a class="btn btn-primary" href="/free-analysis">See your matched bids&nbsp;→</a></div>
+          {feed_html()}
+        </div>
+      </section>
       <section class="section" style="padding-top:0">
         <div class="wrap">
           {secthead("PRICING", "Monthly proposal packs.\nThe price is on the page.", "One team finds the bids, writes the proposals, prices them with real supplier quotes and gets them submitted. You approve and sign every one.")}
@@ -354,7 +398,10 @@ home = f"""      <section class="rhero gridbg">
       </section>
       <section class="section bg-ivory">
         <div class="wrap">
-          {secthead("PARTNERSHIPS", "Win subcontract work\nin your state.", "Vorio works with a network of 500+ primes and partners. Partners get access to it, so they can win sub work where they already operate. Terms are agreed with each partner.")}
+          <div class="split" style="align-items:center;margin-bottom:40px">
+            {secthead("PARTNERSHIPS", "Win subcontract work\nin your state.", "Vorio works with a network of 500+ primes and partners. Partners get access to it, so they can win sub work where they already operate. Terms are agreed with each partner.")}
+            {network_svg()}
+          </div>
           <div class="grid g3">{partner_cards}</div>
           <p style="margin-top:32px"><a class="btn btn-primary" href="/partners">Become a partner&nbsp;→</a></p>
         </div>
@@ -362,7 +409,8 @@ home = f"""      <section class="rhero gridbg">
       <section class="section dark gridbg">
         <div class="wrap">
           {secthead("THE VORIO METHOD", "Less guesswork.\nMore forward momentum.", "Every pursuit runs the same four steps, and you can see each one in CIDK.")}
-          <div class="grid g4">{method_html}</div>
+          <div class="track reveal"><span></span></div>
+          <div class="grid g4 method">{method_html}</div>
         </div>
       </section>
 {team_html()}
@@ -446,6 +494,7 @@ partners = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Partners</p>
           {secthead("THE VORIO NETWORK", "Sub work in your state,\nthrough 500+ primes and partners.", "Primes need capable small businesses for their teams. We know who they are and what they need. Partners get the introductions.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          <div class="hero-net">{network_svg(11, 40)}</div>
           <div class="actions"><a class="btn btn-primary" href="#form">Become a partner&nbsp;→</a><a class="btn btn-outline-light" href="{BOOK_URL}">Book a consultation</a></div>
         </div>
       </section>

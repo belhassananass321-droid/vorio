@@ -295,3 +295,110 @@ a.card{text-decoration:none;transition:border-color .15s,transform .15s}a.card:h
 .ceo .sig{color:var(--navy)}
 .ceo .signature{display:block;font-family:"Brush Script MT","Segoe Script",cursive;font-style:normal;font-weight:400;font-size:38px;color:var(--blue);margin-bottom:6px}
 .ceo .letter p:first-child{color:var(--navy);font-weight:500}
+
+/* ===================== v3: motion ===================== */
+/* hero words rise in */
+.words span{display:inline-block;opacity:0;transform:translateY(40px) rotate(2deg);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+.words span:nth-child(2){animation-delay:.08s}.words em span:nth-child(1){animation-delay:.2s}.words em span:nth-child(2){animation-delay:.28s}
+@keyframes rise{to{opacity:1;transform:none}}
+.rhero .pill,.rhero .body,.rhero .actions,.rhero .hstats{opacity:0;animation:fadeup .8s ease forwards}
+.rhero .pill{animation-delay:.05s}.rhero .body{animation-delay:.45s}.rhero .actions{animation-delay:.6s}.rhero .hstats{animation-delay:.75s}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.blip{opacity:0;animation:pop .6s cubic-bezier(.2,1.4,.4,1) forwards,float 6s ease-in-out 1.6s infinite}
+.blip.b1{animation-delay:.9s,1.5s}.blip.b2{animation-delay:1.3s,1.9s}.blip.b3{animation-delay:1.7s,2.3s}.blip.b4{animation-delay:2.1s,2.7s}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(10px)}to{opacity:1;transform:none}}
+
+/* staggered children when revealed */
+.reveal > *{transition:opacity .6s ease,transform .6s ease}
+.grid.reveal > *,.packs.reveal > *,.faq.reveal > *{opacity:0;transform:translateY(22px)}
+.grid.reveal.in > *,.packs.reveal.in > *,.faq.reveal.in > *{opacity:1;transform:none}
+.reveal.in > *:nth-child(2){transition-delay:.08s}.reveal.in > *:nth-child(3){transition-delay:.16s}.reveal.in > *:nth-child(4){transition-delay:.24s}
+.reveal.in > *:nth-child(5){transition-delay:.32s}.reveal.in > *:nth-child(6){transition-delay:.4s}
+.grid.reveal,.packs.reveal,.faq.reveal{opacity:1;transform:none}
+.packs.reveal.in > .pack.hot{transform:translateY(-8px)}
+
+/* buttons: shine + arrow nudge */
+.btn{position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+.btn:hover{transform:translateY(-1px)}
+.link{transition:letter-spacing .2s}
+a.card:hover .link,.link:hover{letter-spacing:.02em}
+
+/* spotlight that follows the cursor on light cards */
+.card{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),rgba(30,107,255,.10),transparent 60%)}
+.dark .card{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),rgba(143,179,255,.16),transparent 60%)}
+
+/* strip numbers fill on hover */
+.strip > div{transition:background .3s}
+.strip > div:hover{background:var(--pale)}
+.strip .big{transition:color .3s}
+.strip > div:hover .big{color:var(--blue)}
+.strip > div::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--blue);transition:width .5s ease}
+.strip > div:hover::after{width:100%}
+
+/* method progress track */
+.track{height:2px;background:rgba(255,255,255,.12);margin:-8px 0 28px;position:relative;overflow:hidden}
+.track span{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--blue),#8fb3ff);transition:width 2.2s cubic-bezier(.4,0,.2,1)}
+.track.in span{width:100%}
+.dark .method .card::before{transition:width .6s ease}
+.dark .method .card:hover::before{width:100%}
+
+/* hot pack animated border */
+.pack.hot{position:relative;isolation:isolate}
+.pack.hot::before{content:"";position:absolute;inset:-2px;border-radius:6px;z-index:-1;background:conic-gradient(from var(--a,0deg),#1E6BFF,#8fb3ff,#0B1D36,#1E6BFF);animation:rot 5s linear infinite}
+.pack.hot::after{content:"";position:absolute;inset:0;border-radius:4px;background:var(--navy);z-index:-1}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes rot{to{--a:360deg}}
+.tag{animation:tagpulse 2.4s ease-in-out infinite}
+@keyframes tagpulse{50%{box-shadow:0 0 0 6px rgba(30,107,255,.25)}}
+
+/* live bid feed */
+.feed{height:440px;overflow:hidden;position:relative;mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.feed-track{list-style:none;margin:0;padding:0;display:grid;gap:12px;animation:feedup 26s linear infinite}
+.feed:hover .feed-track{animation-play-state:paused}
+@keyframes feedup{to{transform:translateY(-50%)}}
+.feed li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:16px 18px}
+.feed .sa{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#8fb3ff;grid-column:1}
+.feed b{font-weight:500;font-size:15px;color:#fff;grid-column:1}
+.feed .nc{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.5);grid-column:1}
+.feed .dec{grid-column:2;grid-row:1/4;align-self:center;font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:2px;letter-spacing:.06em}
+.d-bid{background:var(--blue);color:#fff}.d-review{background:rgba(255,255,255,.12);color:#fff}.d-nobid{background:transparent;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.6)}
+
+/* network map */
+.netmap{width:100%;height:auto;overflow:visible}
+.netmap .links line{stroke:rgba(11,29,54,.14);stroke-width:1}
+.netmap .pulses line{stroke:var(--blue);stroke-width:1.6;stroke-dasharray:14 400;animation:dash 3s linear infinite}
+@keyframes dash{from{stroke-dashoffset:414}to{stroke-dashoffset:0}}
+.netmap .node{fill:var(--navy);animation:nodeblink 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes nodeblink{0%,100%{fill:var(--navy)}50%{fill:var(--blue);transform:scale(1.4)}}
+.netmap .hub{fill:var(--blue)}
+.netmap .hub-ring{fill:none;stroke:var(--blue);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ripple 2.4s ease-out infinite}
+@keyframes ripple{from{transform:scale(.6);opacity:1}to{transform:scale(2.4);opacity:0}}
+.pagehero .netmap .links line{stroke:rgba(255,255,255,.14)}.pagehero .netmap .node{animation-name:nodeblink-l;fill:#fff}
+@keyframes nodeblink-l{0%,100%{fill:rgba(255,255,255,.7)}50%{fill:#8fb3ff;transform:scale(1.5)}}
+.hero-net{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(520px,42%);opacity:.9}
+.pagehero:has(.hero-net)::after{display:none}
+@media (max-width:1000px){.hero-net{position:static;transform:none;width:100%;max-width:460px;margin-top:32px}}
+
+/* sparks in dark sections */
+.spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#8fb3ff;opacity:0;animation:sparkle 5s ease-in-out infinite;pointer-events:none;z-index:1}
+@keyframes sparkle{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:.9;transform:scale(1.4)}}
+
+/* page hero rings slowly breathe */
+.pagehero::after{animation:breathe2 8s ease-in-out infinite}
+@keyframes breathe2{50%{transform:translateY(-50%) scale(1.06)}}
+
+/* promise shimmer */
+.promise-band h2 em{background:linear-gradient(90deg,var(--blue),#8fb3ff,var(--blue));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* nav underline */
+.navlinks a:not(.btn){position:relative}
+.navlinks a:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.navlinks a:not(.btn):hover::after,.navlinks a[aria-current="page"]::after{transform:scaleX(1)}
+@media (max-width:960px){.navlinks a:not(.btn)::after{display:none}}
+.nav{transition:box-shadow .3s}.nav.scrolled{box-shadow:0 6px 24px rgba(11,29,54,.08)}
+
+@media (prefers-reduced-motion:reduce){.words span,.rhero .pill,.rhero .body,.rhero .actions,.rhero .hstats,.blip,.grid.reveal > *,.packs.reveal > *,.faq.reveal > *{opacity:1!important;transform:none!important}.track span{width:100%}.feed-track{animation:none}}
+.reveal.done > *{transition-delay:0s!important}
