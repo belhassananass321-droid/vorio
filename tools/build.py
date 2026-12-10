@@ -8,6 +8,7 @@ import html, re, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from services_data import S as SERVICES, REG, GSA, MKT
 from journeys import STAGES, STAGE_OF, PATHS_OF, EXTRAS, JOURNEYS
+import legal
 SV = {x['slug']: x for x in SERVICES}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +21,10 @@ BOOK_URL = "https://calendar.app.google/obF8P7ZgFBAwsZR89"   # Google Calendar b
 LINKEDIN_URL = "https://www.linkedin.com/in/elijahstolarski"   # Elijah's LinkedIn (no company page yet)
 LINKEDIN_LABEL = "Elijah Stolarski on LinkedIn"
 ADDRESS = "9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235"
+# Legal pages (/privacy, /terms, /accessibility). Have a lawyer review the text before relying on it.
+LEGAL_ENTITY = "Vorio Advisory LLC"
+LEGAL_STATE = "Virginia"                      # governing law and courts for the Terms of Use
+LEGAL_UPDATED = "December 10, 2026"           # change whenever the policy text changes
 STARTER_PRICE = "$2,500"                       # e.g. "$3,500". None shows "Price on request"
 PREMIUM_COUNT = "60 submissions a month"                       # e.g. "60 submissions a month". None shows a neutral line
 # Proof: only real, client-approved facts. Each item: (value, label, link or "")
@@ -165,8 +170,8 @@ def footer():
         </div>
         <div class="ft-bottom">
           <span>© <span data-year>2026</span> Vorio Advisory LLC</span>
-          <span>Vorio is an independent consulting business, not a government agency. Government contracts are not guaranteed. Registering on SAM.gov is free.</span>
-          <a href="/privacy">Privacy</a>
+          <span>Vorio is an independent consulting business. It is not a government agency and is not affiliated with or endorsed by the SBA, GSA, SAM.gov or any other government body. Registering on SAM.gov is free. Government contracts are not guaranteed, and nothing on this site is legal, tax or financial advice.</span>
+          <nav class="ft-legal" aria-label="Legal"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/accessibility">Accessibility</a></nav>
         </div>
       </div>
     </footer>
@@ -258,6 +263,7 @@ def form(title, subject, fields, button, ok, select=True, message=False, form_id
             <button class="btn btn-primary btn-block" type="submit">{e(button)}&nbsp;→</button>
             <p class="form-status" role="status" hidden></p>
             <p class="note">Goes straight to {EMAIL}. We reply within one business day.</p>
+            <p class="note consent">By sending this form you agree to our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Use</a>. We use your details to answer this request. We will not add you to a newsletter without asking, and every email we send has a way to opt out. Please do not include classified, CUI or export-controlled information.</p>
           </form>"""
 
 NAME = [("First name", "first_name", "text", True, "given-name"), ("Last name", "last_name", "text", True, "family-name")]
@@ -335,7 +341,7 @@ PACK_COMPARE = [
 ]
 
 def compare_html():
-    head = '<thead><tr><th></th><th>Starter</th><th class="hot">Team<small>MOST CHOSEN</small></th><th>Premium</th></tr></thead>'
+    head = '<thead><tr><th scope="col"><span class="vh">What you get</span></th><th>Starter</th><th class="hot">Team<small>MOST CHOSEN</small></th><th>Premium</th></tr></thead>'
     body = ""
     for label, vals in PACK_COMPARE:
         if vals is None:
@@ -574,7 +580,7 @@ def stages_html():
     for i, (key, num, name, line) in enumerate(STAGES):
         svcs = [x for x in SERVICES if STAGE_OF[x["slug"]] == key]
         on = i == 0
-        tabs += (f'<li><button type="button" role="tab" id="st-t{i}" aria-controls="st-p{i}" aria-selected="{"true" if on else "false"}" data-i="{i}">'
+        tabs += (f'<li role="presentation"><button type="button" role="tab" id="st-t{i}" aria-controls="st-p{i}" aria-selected="{"true" if on else "false"}" data-i="{i}">'
                  f'<span class="n">{num}</span><span class="nm">{e(name)}</span><span class="ct">{len(svcs)} services</span></button></li>')
         lis = "".join(f'<li><a href="/services/{x["slug"]}"><span><b>{e(x["name"])}</b><small>{e(" · ".join(x["summary"][:3]))}</small></span><i>→</i></a></li>' for x in svcs)
         panels += (f'<div class="st-panel{" on open" if on else ""}" role="tabpanel" id="st-p{i}" aria-labelledby="st-t{i}" data-i="{i}">'
@@ -1235,20 +1241,35 @@ pages.append(write("/cidk", "CIDK: Federal Pipeline Software, Free for Vorio Cli
                    "CIDK screens SAM.gov notices, sources subcontractors, compares quotes and runs contracts after award. Free onboarding for every Vorio client.", cidk, "/services/"))
 
 # ---------------------------------------------------------------- PRIVACY, 404
-privacy = f"""      <section class="section">
-        <div class="wrap" style="max-width:820px">
-          <p class="crumb"><a href="/">Home</a> / Privacy</p>
-          <h1 class="page-title" style="margin-bottom:24px">How we handle what you send.</h1>
-          <div style="display:grid;gap:18px;font-size:17px" class="muted">
-            <p>This site is static. If you write to us, we use the message to reply. We do not sell it.</p>
-            <p>The forms on this site are delivered to Vorio Advisory LLC by email through FormSubmit (formsubmit.co), a form-to-email service. The details you enter are passed through that service to reach us.</p>
-            <p>We keep enquiry details only as long as needed to respond and, if we work together, to do the work. This site does not run advertising pixels.</p>
-            <p>If you want a message removed, write to <a class="link" href="mailto:{EMAIL}">{EMAIL}</a> or to Vorio Advisory LLC, {e(ADDRESS)}.</p>
-          </div>
+LEGAL_CTX = dict(entity=LEGAL_ENTITY, address=e(ADDRESS), email=EMAIL, state=LEGAL_STATE, updated=LEGAL_UPDATED)
+LEGAL_NAV = [("/privacy", "Privacy Policy"), ("/terms", "Terms of Use"), ("/accessibility", "Accessibility")]
+
+def legal_page(path, crumb, title, intro, sections):
+    toc = "".join(f'<li><a href="#{re.sub(r"[^a-z0-9]+", "-", h.lower()).strip("-")}">{e(h)}</a></li>' for h, _ in sections)
+    body = ""
+    for h, parts in sections:
+        hid = re.sub(r"[^a-z0-9]+", "-", h.lower()).strip("-")
+        inner = "".join(f'<ul>{"".join(f"<li>{x}</li>" for x in p[1])}</ul>' if isinstance(p, tuple) else f"<p>{p}</p>" for p in parts)
+        body += f'<section aria-labelledby="{hid}"><h2 id="{hid}">{e(h)}</h2>{inner}</section>'
+    others = " · ".join(f'<a class="link" href="{h}">{t}</a>' for h, t in LEGAL_NAV if h != path)
+    return f"""      <section class="section">
+        <div class="wrap legal">
+          <p class="crumb"><a href="/">Home</a> / {e(crumb)}</p>
+          <h1 class="page-title">{e(title)}</h1>
+          <p class="legal-meta">Last updated {e(LEGAL_UPDATED)} · {others}</p>
+          <p class="legal-intro">{intro}</p>
+          <nav class="legal-toc" aria-label="On this page"><p class="eyebrow">On this page</p><ol>{toc}</ol></nav>
+          <div class="legal-body">{body}</div>
         </div>
       </section>
 """
-pages.append(write("/privacy", "Privacy | Vorio Advisory", "How Vorio Advisory handles the information you send through this site.", privacy))
+
+pages.append(write("/privacy", "Privacy Policy | Vorio Advisory", "What Vorio Advisory collects through its website and outreach, how it is used, and your choices.",
+                   legal_page("/privacy", "Privacy Policy", "Privacy Policy", "How we handle the information you send us, and the business contact details we use to reach companies we can help.", legal.privacy(LEGAL_CTX))))
+pages.append(write("/terms", "Terms of Use | Vorio Advisory", "The terms for using vorioadvisory.com and its free tools, including our independence and no-guarantee disclaimers.",
+                   legal_page("/terms", "Terms of Use", "Terms of Use", "The rules for using this site and its free tools. Please read the sections on government affiliation, advice and results.", legal.terms(LEGAL_CTX))))
+pages.append(write("/accessibility", "Accessibility | Vorio Advisory", "Vorio Advisory's accessibility commitment, what we have done, and how to report a problem.",
+                   legal_page("/accessibility", "Accessibility", "Accessibility statement", "We want this site to work for everyone.", legal.accessibility(LEGAL_CTX))))
 notfound = """      <section class="section">
         <div class="wrap">
           <p class="eyebrow">404</p>
