@@ -502,3 +502,13 @@ a.card:hover h3{color:var(--blue)}
 figure{position:relative}
 .demo-tag{position:absolute;right:12px;bottom:12px;background:rgba(11,29,54,.85);color:#fff;font:500 12px/1 var(--sans);letter-spacing:.06em;padding:7px 10px;border-radius:2px}
 .ctable td b{color:#1659d9}
+/* ===== Design review, round 2: copy and system ===== */
+.blu{color:var(--blue)}
+.px-hero h1{font-size:clamp(44px,7.4vw,112px);letter-spacing:-.045em}
+.head .kicker::before{content:none}
+.summary .btn-block{margin-top:22px;width:100%;justify-content:center}
+.summary .svc-who{margin-top:12px;font-size:13px;color:#AEB7C4}
+.px-hero{padding-top:clamp(40px,5vw,72px)}
+.hero-sub{margin-top:clamp(32px,4vw,56px)}
+.facts{margin-top:clamp(40px,5vw,64px)}
+.svc-hero h1{font-size:clamp(40px,4.8vw,72px);line-height:1;letter-spacing:-.04em}

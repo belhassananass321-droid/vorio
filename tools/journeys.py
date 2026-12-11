@@ -64,7 +64,7 @@ JOURNEYS = {
         ]),
     "grow": dict(
         path="/grow", label="Ready to grow", short="I already bid and want to win more",
-        title="More bids. Better odds.\nBigger contracts.",
+        title="Grow your federal\ncontracting business.",
         lede="You already know the work. These five moves widen your pipeline, raise your win rate and put you on the vehicles and teams where the larger contracts are.",
         steps=[
             ("See more of the market", "Most firms only see the bids that land in their inbox. We qualify the whole market for your codes and give you a bid or no-bid call on each.",
