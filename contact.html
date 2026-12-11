@@ -3,41 +3,89 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vorio Advisory | Site under maintenance</title>
-    <meta name="description" content="Vorio Advisory's website is being updated. Email anass@vorioadvisory.com or book a call." />
-    <meta name="robots" content="noindex" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 42'%3E%3Cpath d='M0.05 0.05H6.21L20.8 30.23L20.21 32.89H17.08L0.05 0.05Z' fill='%230B1D36'/%3E%3Cpath d='M43.35 0.05H37.19L22.6 30.23L23.19 32.89H26.32L43.35 0.05Z' fill='%230B1D36'/%3E%3Cpath d='M21.7 30.92L22.68 35.34L26.08 36.32L22.68 37.29L21.7 41.71L20.72 37.29L17.32 36.32L20.72 35.34L21.7 30.92Z' fill='%231E6BFF'/%3E%3C/svg%3E" />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Manrope:wght@400;600&display=swap" rel="stylesheet" />
-    <style>
-      *{box-sizing:border-box}
-      html,body{height:100%;margin:0}
-      body{display:grid;place-items:center;background:#0B1D36;color:#fff;font-family:Manrope,system-ui,sans-serif;text-align:center;padding:32px;overflow:hidden}
-      body::before{content:"";position:fixed;width:900px;height:900px;border-radius:50%;left:50%;top:50%;translate:-50% -50%;background:radial-gradient(circle,rgba(30,107,255,.28),transparent 62%);animation:b 7s ease-in-out infinite}
-      @keyframes b{50%{scale:1.12;opacity:.7}}
-      main{position:relative;max-width:560px}
-      .logo{display:inline-flex;align-items:center;gap:14px;margin-bottom:44px}
-      .logo b{font-size:40px;font-weight:600;letter-spacing:-.02em;display:block;line-height:1}
-      .logo small{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.45em;opacity:.7;margin-top:4px;text-align:left}
-      .logo svg path:not(:last-child){fill:#fff}
-      .tag{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;color:#8fb3ff;margin:0 0 14px}
-      h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0 0 16px;font-weight:600}
-      p{font-size:18px;line-height:1.55;opacity:.82;margin:0 0 30px}
-      .btn{display:inline-block;background:#1E6BFF;color:#fff;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:4px;margin:6px}
-      .btn.o{background:none;border:1px solid rgba(255,255,255,.4)}
-      @media (prefers-reduced-motion:reduce){body::before{animation:none}}
-    </style>
+    <title>Contact Vorio Advisory | Book a Free Call</title>
+    <meta name="description" content="Book a free call with Vorio Advisory, request a free company analysis, email elijah@vorioadvisory.com or call (540) 242-2647." />
+    <link rel="canonical" href="https://vorioadvisory.com/contact" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vorioadvisory.com/contact" />
+    <meta property="og:title" content="Contact Vorio Advisory | Book a Free Call" />
+    <meta property="og:description" content="Book a free call with Vorio Advisory, request a free company analysis, email elijah@vorioadvisory.com or call (540) 242-2647." />
+    <meta property="og:image" content="https://vorioadvisory.com/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Vorio Advisory" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0B1D36" />
+    <link rel="icon" href="/assets/v-mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Manrope:wght@500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/site.css" />
   </head>
   <body>
-    <main>
-      <div class="logo" aria-label="Vorio Advisory">
-        <svg width="62" height="59" viewBox="0 0 44 42" aria-hidden="true"><path d="M0.05 0.05H6.21L20.8 30.23L20.21 32.89H17.08L0.05 0.05Z"/><path d="M43.35 0.05H37.19L22.6 30.23L23.19 32.89H26.32L43.35 0.05Z"/><path d="M21.7 30.92L22.68 35.34L26.08 36.32L22.68 37.29L21.7 41.71L20.72 37.29L17.32 36.32L20.72 35.34L21.7 30.92Z" fill="#1E6BFF"/></svg>
-        <span><b>vorio</b><small>ADVISORY</small></span>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="/" aria-label="Vorio Advisory home">
+          <img src="/assets/v-mark.svg" alt="" width="36" height="35" />
+          <span class="brand-text"><b>vorio</b><small>ADVISORY</small></span>
+        </a>
+        <button class="mobile-toggle" type="button" aria-label="Open menu" aria-controls="site-nav"><span></span><span></span><span></span></button>
+        <nav class="navlinks" id="site-nav" aria-label="Primary">
+          <div class="has-mega"><a href="/services/" aria-haspopup="true">Services<i class="caret"></i></a><div class="mega"><div class="mega-in"><div class="mega-col"><p class="eyebrow">Just starting out</p><ol><li><a href="/start#step-1"><b>01</b>Get registered</a></li><li><a href="/start#step-2"><b>02</b>Pick your certifications</a></li><li><a href="/start#step-3"><b>03</b>Look the part</a></li><li><a href="/start#step-4"><b>04</b>Find your first bids</a></li><li><a href="/start#step-5"><b>05</b>Submit, win, deliver</a></li></ol><a class="mega-go" href="/start">See the full roadmap →</a></div><div class="mega-col"><p class="eyebrow">Ready to grow</p><ol><li><a href="/grow#step-1"><b>01</b>See more of the market</a></li><li><a href="/grow#step-2"><b>02</b>Win more of what you bid</a></li><li><a href="/grow#step-3"><b>03</b>Get on contract vehicles</a></li><li><a href="/grow#step-4"><b>04</b>Team up</a></li><li><a href="/grow#step-5"><b>05</b>Grow the pipeline</a></li></ol><a class="mega-go" href="/grow">See the full roadmap →</a></div><div class="mega-col mega-shop"><p class="eyebrow">The one shop</p><ul><li><a href="/services/">All 24 services</a></li><li><a href="/free-analysis">Free company analysis</a></li><li><a href="/pricing">Proposal packs and pricing</a></li><li><a href="/partners">Partner network</a></li><li><a href="/cidk">CIDK software</a></li><li><a href="/readiness">Readiness Score quiz</a></li><li><a href="/free-tools">Free tools</a></li></ul></div></div></div></div><a class="m-only" href="/start">Just starting out</a><a class="m-only" href="/grow">Ready to grow</a><a href="/pricing">Pricing</a><a href="/partners">Partners</a><a href="/about">About</a><a href="/contact" aria-current="page">Contact</a>
+          <a class="btn btn-primary" href="https://calendar.app.google/obF8P7ZgFBAwsZR89" target="_blank" rel="noopener">Book a free call&nbsp;→</a>
+        </nav>
       </div>
-      <p class="tag">SITE UNDER MAINTENANCE</p>
-      <h1>We’re building something better.</h1>
-      <p>Our new website is on its way. In the meantime, we’re open for business: book a call or email us at anass@vorioadvisory.com.</p>
-      <a class="btn" href="https://calendar.app.google/obF8P7ZgFBAwsZR89" target="_blank" rel="noopener">Book a call →</a>
-      <a class="btn o" href="mailto:anass@vorioadvisory.com">Email us</a>
+    </header>
+    <main id="main">
+      <section class="pagehero gridbg">
+        <div class="wrap">
+          <p class="crumb"><a href="/">Home</a> / Contact</p>
+          <div class="split form-right">
+            <div style="display:grid;gap:24px;align-content:start">
+              <div><p class="kicker">Talk to us</p><h1 class="page-title" style="margin:16px 0 20px">Contact<br />Vorio Advisory</h1>
+              <p class="muted" style="font-size:18px">Book 20 minutes, send us a note, or ask for the free company analysis. A person reads every message.</p></div>
+              <div class="book-elijah"><img src="/assets/ceo-now.jpg" alt="Elijah Stolarski" width="72" height="72" /><div><p class="kicker">Book a call with Elijah</p><p class="muted" style="margin:4px 0 10px">20 minutes with our Founder &amp; CEO.</p><a class="btn btn-primary" href="https://calendar.app.google/obF8P7ZgFBAwsZR89" target="_blank" rel="noopener">Book a free call&nbsp;→</a></div></div>
+              <div><p class="kicker">Email</p><p style="margin-top:4px"><a class="link" style="font-size:18px" href="mailto:elijah@vorioadvisory.com">elijah@vorioadvisory.com</a></p></div>
+              <div><p class="kicker">Phone</p><p style="margin-top:4px"><a class="link" style="font-size:18px" href="tel:+15402422647">(540) 242-2647</a></p></div>
+              <div><p class="kicker">LinkedIn</p><p style="font-size:18px;font-weight:500;margin-top:4px"><a class="link" style="font-size:18px" href="https://www.linkedin.com/in/elijahstolarski" target="_blank" rel="noopener">Elijah Stolarski on LinkedIn</a></p></div>
+              <div><p class="kicker">Office</p><p style="font-size:18px;font-weight:500;margin-top:4px">9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235</p></div>
+            </div>
+            <form class="form js-send" id="form" method="post" action="https://formsubmit.co/elijah@vorioadvisory.com" data-ok="Received. We will reply within one business day.">
+            <h2>Tell us about your business</h2>
+            <input type="hidden" name="_subject" value="New enquiry from vorioadvisory.com (contact)" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="form-row"><label class="field"><span>First name</span><input name="first_name" type="text" required autocomplete="given-name" /></label><label class="field"><span>Last name</span><input name="last_name" type="text" required autocomplete="family-name" /></label></div><div class="form-row"><label class="field"><span>Work email</span><input name="email" type="email" required autocomplete="email" /></label><label class="field"><span>Company name</span><input name="company" type="text" required autocomplete="organization" /></label></div><div class="form-row"><label class="field"><span>UEI or CAGE code (optional)</span><input name="uei_cage" type="text" /></label><label class="field"><span>Phone (optional)</span><input name="phone" type="tel" autocomplete="tel" /></label></div><label class="field"><span>What can we help with?</span><select name="help_with"><option value="A 20-minute consultation" data-topic="call">A 20-minute consultation</option><option value="Free company analysis" data-topic="analysis">Free company analysis</option><option value="Starter pack" data-topic="starter">Starter pack</option><option value="Team pack ($6,000 pilot)" data-topic="team">Team pack ($6,000 pilot)</option><option value="Premium pack" data-topic="premium">Premium pack</option><option value="Partnership" data-topic="partner">Partnership</option><option value="SAM registration" data-topic="registration">SAM registration</option><option value="Certifications" data-topic="certification">Certifications</option><option value="GSA Schedule" data-topic="gsa">GSA Schedule</option><option value="CMMC readiness" data-topic="cmmc">CMMC readiness</option><option value="SBIR / STTR" data-topic="sbir">SBIR / STTR</option><option value="Contract management" data-topic="contract">Contract management</option><option value="Something else" data-topic="other">Something else</option></select></label><label class="field"><span>Message (optional)</span><textarea name="message"></textarea></label>
+            <button class="btn btn-primary btn-block" type="submit">Send message&nbsp;→</button>
+            <p class="form-status" role="status" hidden></p>
+            <p class="note">Goes straight to elijah@vorioadvisory.com. We reply within one business day.</p>
+          </form>
+          </div>
+        </div>
+      </section>
     </main>
+    <footer class="px-ft">
+      <div class="wrap">
+        <div class="ft-grid">
+          <div>
+            <a class="brand" href="/" aria-label="Vorio Advisory home"><img src="/assets/v-mark-light.svg" alt="" width="36" height="35" /><span class="brand-text"><b>vorio</b><small>ADVISORY</small></span></a>
+            <p class="ft-line">GovCon advisory and proposal teams for small federal contractors. Veteran-led.</p>
+          </div>
+          <div><p class="eyebrow">Services</p><a href="/services/sam-registration">SAM registration</a><a href="/services/certifications">Certifications</a><a href="/services/gsa-schedule">GSA Schedule</a><a href="/pricing">Proposal packs</a><a href="/services/">All services</a></div>
+          <div><p class="eyebrow">Firm</p><a href="/about">About</a><a href="/partners">Partners</a><a href="/pricing">Pricing</a><a href="/cidk">CIDK software</a></div>
+          <div><p class="eyebrow">Start free</p><a href="/free-analysis">Free company analysis</a><a href="/readiness">Readiness Score</a><a href="/free-tools">Free tools</a><a href="/bid-checklist">Bid checklist</a></div>
+          <div><p class="eyebrow">Contact</p><a href="mailto:elijah@vorioadvisory.com">elijah@vorioadvisory.com</a><a href="https://calendar.app.google/obF8P7ZgFBAwsZR89" target="_blank" rel="noopener">Book a free call</a><a href="tel:+15402422647">(540) 242-2647</a><a href="https://www.linkedin.com/in/elijahstolarski" target="_blank" rel="noopener">LinkedIn</a><span>9211 Forest Hill Avenue, Suite 200, Richmond, VA 23235</span></div>
+        </div>
+        <div class="ft-bottom">
+          <span>© <span data-year>2026</span> Vorio Advisory LLC</span>
+          <span>Vorio is an independent consulting business, not a government agency. Government contracts are not guaranteed. Registering on SAM.gov is free.</span>
+          <a href="/privacy">Privacy</a>
+        </div>
+      </div>
+    </footer>
+    <a class="m-bar" href="https://calendar.app.google/obF8P7ZgFBAwsZR89" target="_blank" rel="noopener">Book a free call <i>→</i></a>
+    <script src="/assets/site.js" defer></script>
   </body>
 </html>

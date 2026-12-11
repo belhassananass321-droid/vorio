@@ -1,8 +1,7 @@
+// Mobile menu
 const toggle=document.querySelector('.mobile-toggle');
 const links=document.querySelector('.navlinks');
 if(toggle&&links){
-  if(!links.id)links.id='site-nav';
-  toggle.setAttribute('aria-controls',links.id);
   const setOpen=open=>{
     links.classList.toggle('open',open);
     document.body.classList.toggle('nav-open',open);
@@ -12,11 +11,121 @@ if(toggle&&links){
   setOpen(false);
   toggle.addEventListener('click',()=>setOpen(!links.classList.contains('open')));
   links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setOpen(false)));
-  window.addEventListener('resize',()=>{if(window.matchMedia('(min-width:901px)').matches)setOpen(false)});
+  window.addEventListener('resize',()=>{if(window.matchMedia('(min-width:961px)').matches)setOpen(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 }
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.08});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 document.querySelectorAll('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
-const form=document.querySelector('#contact-form');
-if(form){form.addEventListener('submit',e=>{e.preventDefault();const note=form.querySelector('.form-status');if(note){note.hidden=false;}form.reset();})}
+
+// Pre-select a form option from ?topic= (e.g. /contact?topic=team)
+const topic=new URLSearchParams(location.search).get('topic');
+if(topic){document.querySelectorAll('select[name="help_with"] option').forEach(o=>{if(o.dataset.topic===topic)o.selected=true;});}
+
+// Every form posts to FormSubmit, which emails elijah@vorioadvisory.com.
+document.querySelectorAll('form.js-send').forEach(form=>{
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const note=form.querySelector('.form-status');
+    const btn=form.querySelector('button[type="submit"]');
+    const show=(msg,err)=>{if(note){note.textContent=msg;note.hidden=false;note.classList.toggle('err',!!err);}};
+    if(btn)btn.disabled=true;
+    let res,data={};
+    try{
+      res=await fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)});
+      data=await res.json().catch(()=>({}));
+    }catch(err){
+      // Network blocked (for example inside an embedded preview): send the form the classic way in a new tab.
+      try{form.target='_blank';HTMLFormElement.prototype.submit.call(form);
+        show('Almost there: confirm your message on the page that just opened in a new tab.');if(btn)btn.disabled=false;return;}catch(e2){}
+    }
+    try{
+      if(!res||!res.ok||String(data.success)==='false')throw new Error((data&&data.message)||'send failed');
+      show(form.dataset.ok||'Received. We will reply within one business day.');
+      form.reset();
+    }catch(err){
+      console.warn('Form not sent:',err.message);
+      show('Something went wrong and your message was not sent. Please email elijah@vorioadvisory.com.',true);
+    }finally{if(btn)btn.disabled=false;}
+  });
+});
+
+// Reveal sections as they scroll into view
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>t.classList.add('done'),1400);}}),{threshold:.12}):null;
+document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in'));
+
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+requestAnimationFrame(()=>document.documentElement.classList.add('loaded'));
+// Count-up numbers, started when they scroll into view
+const runCount=el=>{const end=+el.dataset.count,pre=el.dataset.pre||'',post=el.dataset.post||'';const t0=performance.now(),d=700;
+  const step=t=>{const k=Math.min(1,(t-t0)/d),v=Math.round(end*(1-Math.pow(1-k,3)));el.textContent=pre+(end>=10000?v.toLocaleString('en-US'):v)+post;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+if(!reduce&&'IntersectionObserver' in window){const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cio.unobserve(e.target);runCount(e.target)}}),{threshold:.6});
+  document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));}
+const navEl=document.querySelector('.nav');
+if(navEl)window.addEventListener('scroll',()=>navEl.classList.toggle('scrolled',scrollY>8),{passive:true});
+// Services hub filter (Everything / Just starting / Ready to grow)
+document.querySelectorAll('.lm-filters button').forEach(b=>b.addEventListener('click',()=>{
+  const map=document.querySelector('.lifemap');if(!map)return;map.dataset.filter=b.dataset.f;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));}));
+const qf=new URLSearchParams(location.search).get('path');
+if(qf){const b=document.querySelector('.lm-filters button[data-f="'+qf+'"]');if(b)b.click();}
+// Journey roadmap: fill the line and light up steps as you scroll
+const rm=document.querySelector('.jmap');
+if(rm){const line=rm.querySelector('.rm-line'),steps=[...rm.querySelectorAll('.rm-step')];
+  const upd=()=>{const r=rm.getBoundingClientRect(),mid=innerHeight*.6;
+    line.style.setProperty('--p',Math.max(0,Math.min(1,(mid-r.top)/r.height)));
+    steps.forEach(s=>s.classList.toggle('on',reduce||s.getBoundingClientRect().top<mid));};
+  upd();addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);}
+// ---------------- GovCon Readiness Score quiz
+(()=>{const box=document.getElementById('quiz'),dataEl=document.getElementById('quiz-data');if(!box||!dataEl)return;
+  const Q=JSON.parse(dataEl.textContent).q,stage=box.querySelector('.quiz-stage'),bar=box.querySelector('.quiz-bar span'),
+    cnt=box.querySelector('.quiz-count b'),back=box.querySelector('.quiz-back'),res=document.getElementById('quiz-result');
+  let i=0,ans=[];
+  const show=dir=>{const q=Q[i];cnt.textContent=i+1;bar.style.width=(i/Q.length*100)+'%';back.hidden=i===0;
+    stage.innerHTML='<div class="qq '+(dir<0?'from-left':'')+'"><h2>'+q.t+'</h2><div class="qo">'+q.o.map((o,k)=>'<button type="button" data-k="'+k+'"'+(ans[i]===k?' class="sel"':'')+'><i>'+String.fromCharCode(65+k)+'</i>'+o[0]+'</button>').join('')+'</div></div>';
+    stage.querySelectorAll('.qo button').forEach(b=>b.addEventListener('click',()=>{ans[i]=+b.dataset.k;b.classList.add('sel');
+      setTimeout(()=>{if(i<Q.length-1){i++;show(1)}else finish()},260)}));};
+  back.addEventListener('click',()=>{if(i>0){i--;show(-1)}});
+  const finish=()=>{bar.style.width='100%';
+    const pts=Q.map((q,k)=>q.o[ans[k]][1]),score=pts.reduce((a,b)=>a+b,0);
+    const start=pts[0]<10||pts[6]===0;
+    const weak=Q.map((q,k)=>({q,p:pts[k],k})).sort((a,b)=>a.p-b.p||a.k-b.k).filter(x=>x.p<10).slice(0,3);
+    const [title,text]=score>=80?['You are ready to scale.','The foundations are in place. The gains now come from volume, contract vehicles and teaming.']
+      :score>=50?['You are in the game. Now win more of it.','You can bid today. A few gaps are costing you bids you could win.']
+      :score>=25?['The foundation is half built.','Finish the basics and you will be able to bid with confidence within weeks, not months.']
+      :['You are at the starting line.','Good news: every step from here is clear, and we can do most of the paperwork for you.'];
+    res.querySelector('.qr-title').textContent=title;res.querySelector('.qr-text').textContent=text;
+    res.querySelector('.qr-moves').innerHTML=(weak.length?weak:[{q:{fix:'Add volume with a monthly proposal pack',s:'',name:'Monthly proposal packs',price:'from $2,500 / month'}}]).map(w=>'<li><a href="'+(w.q.s?'/services/'+w.q.s:'/pricing')+'"><b>'+w.q.fix+'</b><span>'+w.q.name+' · '+w.q.price+'</span></a></li>').join('');
+    const pl=res.querySelector('.qr-path');pl.href=start?'/start':'/grow';pl.innerHTML=(start?'See the just-starting roadmap':'See the ready-to-grow roadmap')+'&nbsp;→';
+    const f=document.getElementById('quiz-form');if(f){f.querySelector('[name=readiness_score]').value=score+'/100';
+      f.querySelector('[name=answers]').value=Q.map((q,k)=>q.t+' → '+q.o[ans[k]][0]).join(' | ');}
+    box.hidden=true;res.hidden=false;res.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    const num=res.querySelector('.qr-num b'),ring=res.querySelector('.qr-fill'),C=2*Math.PI*86;ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C;
+    requestAnimationFrame(()=>{ring.style.strokeDashoffset=C*(1-score/100)});
+    if(reduce){num.textContent=score}else{const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/1400);num.textContent=Math.round(score*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}};
+  res.querySelector('.quiz-again').addEventListener('click',()=>{i=0;ans=[];res.hidden=true;box.hidden=false;show(1);box.scrollIntoView({block:'center'})});
+  show(1);})();
+// ---------------- Certification fit checker
+(()=>{const cc=document.querySelector('.cc');if(!cc)return;const a={},out=cc.querySelector('.cc-out');
+  const C={'8a':['8(a) Business Development','/services/8a-business-development'],wosb:['WOSB / EDWOSB','/services/wosb-edwosb'],vosb:['VOSB','/services/vosb-sdvosb'],sdvosb:['SDVOSB','/services/vosb-sdvosb'],hub:['HUBZone','/services/hubzone']};
+  const render=()=>{const hit=[],maybe=[];const add=(k,key)=>{if(a[k]==='y')hit.push(key);else if(a[k]==='u')maybe.push(key)};
+    add('woman','wosb');add('dis','8a');add('hub','hub');
+    if(a.vet==='y'&&a.sdv==='y')hit.push('sdvosb');else if(a.vet==='y'){hit.push('vosb');if(a.sdv==='u')maybe.push('sdvosb')}else if(a.vet==='u')maybe.push('vosb');
+    const n=Object.keys(a).length;if(!n){return}
+    const li=(arr,cls)=>arr.map(k=>'<a class="cc-hit '+cls+'" href="'+C[k][1]+'">'+C[k][0]+' →</a>').join('');
+    out.innerHTML=(hit.length?'<p class="eyebrow">WORTH A CLOSER LOOK</p>'+li(hit,'y'):'')+(maybe.length?'<p class="eyebrow">CHECK WITH US</p>'+li(maybe,'u'):'')+
+      (!hit.length&&!maybe.length?'<p class="muted">'+(n<5?'Keep going…':'No SBA program matches yet. You can still win full-and-open and small business set-asides. ')+'</p>':'')+
+      '<a class="btn btn-primary" href="/free-analysis" style="margin-top:14px">Confirm it in a free company analysis&nbsp;→</a>';};
+  cc.querySelectorAll('.cc-opts').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{a[g.dataset.k]=b.dataset.v;
+    g.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));render()})));})();
+// ---------------- Bid checklist counter
+(()=>{const bc=document.querySelector('.bidcheck');if(!bc)return;const boxes=bc.querySelectorAll('input[type=checkbox]'),b=bc.querySelector('.bc-score b'),v=bc.querySelector('.bc-verdict');
+  const upd=()=>{const n=[...boxes].filter(x=>x.checked).length;b.textContent=n;v.textContent=n>=12?' · Bid':n>=9?' · Bid with care':n?' · Think hard':'';v.className='bc-verdict '+(n>=12?'go':n>=9?'mid':'no')};
+  boxes.forEach(x=>x.addEventListener('change',upd));})();
+
+// Home stage tabs
+document.querySelectorAll('.px-tabs').forEach(t=>{const bs=[...t.querySelectorAll('[role=tab]')],ps=[...t.querySelectorAll('.st-panel')];
+  const go=i=>{bs.forEach((b,k)=>b.setAttribute('aria-selected',k===i?'true':'false'));ps.forEach((p,k)=>p.classList.toggle('on',k===i))};
+  bs.forEach((b,i)=>{b.addEventListener('click',()=>go(i));b.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches)go(i)});
+    b.addEventListener('keydown',ev=>{if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();const n=(i+(ev.key==='ArrowDown'?1:4))%5;bs[n].focus();go(n)}})});});
+document.querySelectorAll('.st-mob').forEach(b=>b.addEventListener('click',()=>{const p=b.closest('.st-panel'),o=!p.classList.contains('open');p.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}));
+// Phone booking bar: shows once the visitor scrolls past the first screen
+(()=>{const bar=document.querySelector('.m-bar');if(!bar)return;const up=()=>bar.classList.toggle('show',scrollY>innerHeight*.8);up();addEventListener('scroll',up,{passive:true});})();
