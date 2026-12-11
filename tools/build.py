@@ -48,6 +48,17 @@ SPOTLIGHT = dict(name="McCray Group Ventures", url="https://mccraygroupventures.
 CEO_NAME = "Elijah Stolarski"
 CEO_NAVY = "Aviation Boatswain’s Mate (Fuels), U.S. Navy, 2017–2020"
 # Service prices approved by Boss on 2026-12-08: slug -> (price, unit, note)
+# Boss (2026-12-11): only the three monthly packs show a price. Every other service is quoted on a call.
+SHOW_SERVICE_PRICES = False
+SHOW_BUNDLES = False
+PACK_SVCS = {"bid-proposal-development", "proposal-management"}   # these ARE the monthly packs
+def svc_price(slug):
+    """(big, small, note) shown for a service, honouring SHOW_SERVICE_PRICES."""
+    if SHOW_SERVICE_PRICES:
+        return PRICES[slug]
+    if slug in PACK_SVCS:
+        return ("From $2,500", "/ month", "Monthly packs of 10, 30 or 60 submissions.")
+    return ("Custom quote", "", "Priced to your business after a free 20-minute call.")
 PRICES = {
     "sam-registration": ("$495", "one-time", "Includes your SBA DSBS profile. Renewals $295, free on any monthly pack."),
     "naics-dsbs": ("$295", "one-time", "Free with SAM registration."),
@@ -129,7 +140,7 @@ def mega():
         cols += f'<div class="mega-col"><p class="eyebrow">{e(j["label"])}</p><ol>{li}</ol><a class="mega-go" href="{j["path"]}">See the full roadmap →</a></div>'
     cols += ('<div class="mega-col mega-shop"><p class="eyebrow">The one shop</p><ul>'
              f'<li><a href="/services/">All {len(SERVICES)} services</a></li><li><a href="/free-analysis">Free company analysis</a></li>'
-             '<li><a href="/pricing">Prices and bundles</a></li><li><a href="/partners">Partner network</a></li><li><a href="/cidk">CIDK software</a></li><li><a href="/readiness">Readiness Score quiz</a></li><li><a href="/free-tools">Free tools</a></li></ul></div>')
+             '<li><a href="/pricing">Proposal packs and pricing</a></li><li><a href="/partners">Partner network</a></li><li><a href="/cidk">CIDK software</a></li><li><a href="/readiness">Readiness Score quiz</a></li><li><a href="/free-tools">Free tools</a></li></ul></div>')
     return f'<div class="mega"><div class="mega-in">{cols}</div></div>'
 
 def nav(active):
@@ -240,7 +251,6 @@ def faq_ld(items):
 
 HELP = [("call", "A 20-minute consultation"), ("analysis", "Free company analysis"), ("starter", "Starter pack"),
         ("team", "Team pack ($6,000 pilot)"), ("premium", "Premium pack"), ("partner", "Partnership"),
-        ("launch", "Launch bundle ($1,495)"), ("8a-launch", "8(a) Launch bundle ($3,995)"), ("growth", "Growth bundle ($19,500)"),
         ("registration", "SAM registration"), ("certification", "Certifications"), ("gsa", "GSA Schedule"),
         ("cmmc", "CMMC readiness"), ("sbir", "SBIR / STTR"), ("contract", "Contract management"),
         ("other", "Something else")]
@@ -664,7 +674,7 @@ home = f"""      <section class="px-hero">
         <div class="wrap">
           {secthead("Proposal packs", "Proposal pack pricing", "One team finds the bids, writes the proposals, prices them with real supplier quotes and gets them submitted. You approve and sign every one.")}
           {packs_html(full=False)}
-          <p style="margin-top:40px"><a class="tl" href="/pricing">Compare the packs, bundles and every service <i>→</i></a></p>
+          <p style="margin-top:40px"><a class="tl" href="/pricing">Compare the packs <i>→</i></a></p>
         </div>
       </section>
       <section class="section bg-white">
@@ -734,7 +744,7 @@ PRICING_FAQ = [
     ("What counts as a submission?", "One complete response to one solicitation, prepared to the bid’s instructions and handed to you for approval and signature."),
     ("What happens in the $6,000 pilot month?", "You get the Team pack at a lower first-month price, so you can see the work before committing to the full monthly rate."),
     ("Who approves pricing and submits?", "You do. We build the pricing from real supplier quotes; your authorized team approves, signs and submits."),
-    ("Is registration or certification work included?", "Every pack includes free SAM renewal, opportunity intelligence and CIDK onboarding. Other services are priced separately, and the bundles save money when you need several."),
+    ("Is registration or certification work included?", "Every pack includes free SAM renewal, opportunity intelligence and CIDK onboarding. Other services are quoted separately after a free call, based on what your business needs."),
     ("Can I change packs or cancel?", "Yes. Every pack is month to month. Move up or down a pack, or cancel, with notice before your next month starts."),
     ("What if there aren’t enough good bids in a month?", "We never submit a weak bid just to fill a count. If the right opportunities aren’t there, we tell you, and the unused submissions carry over to the next month."),
     ("Which pack should I start with?", "Most firms new to federal work start with Starter. Firms already bidding often start with the Team pilot month. The free company analysis shows how many fitting bids you could chase each month."),
@@ -749,7 +759,7 @@ other = [("SAM registration and renewals", "Registration itself is free on SAM.g
 pricing = f"""      <section class="pagehero">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Pricing</p>
-          {secthead("Pricing", "Proposal packs and\nservice pricing", "Monthly proposal packs and bundles, priced in the open. You approve and sign every submission.", "h1")}
+          {secthead("Pricing", "Proposal packs and\nservice pricing", "Three monthly proposal packs, priced in the open. Every other service is quoted for your business after a free call.", "h1")}
         </div>
       </section>
       <section class="section" style="padding-top:0">
@@ -777,15 +787,15 @@ pricing = f"""      <section class="pagehero">
           {rows_html([(n, t, d, "") for n, t, d in incl])}
         </div>
       </section>
-      <section class="section bg-ivory">
+{f"""      <section class="section bg-ivory">
         <div class="wrap">
           {secthead("Bundles", "Service bundles", "The services most firms buy together, at one price.")}
           {bundles_html()}
         </div>
       </section>
-      <section class="section">
+""" if SHOW_BUNDLES else ""}      <section class="section">
         <div class="wrap">
-          {secthead("Every service", "Every service, A to Z", "Registration, certifications, visibility, winning bids and scaling up. Open any service to see what’s included.")}
+          {secthead("Every service", "Every service, A to Z", "Registration, certifications, visibility, winning bids and scaling up. Each one is quoted for your business after a free call.")}
           <div class="pricelist reveal">{pricelist_html()}</div>
         </div>
       </section>
@@ -797,7 +807,7 @@ pricing = f"""      <section class="pagehero">
       </section>
 {cta("Not sure which pack fits?", "Start with the free company analysis. It shows how many bids you could be going after each month.")}"""
 pages.append(write("/pricing", "Federal Proposal Writing Prices: Monthly Packs | Vorio Advisory",
-                   "Every Vorio price on one page. Proposal packs from $2,500 a month, SAM registration $495, certifications from $695, GSA Schedule $11,500, and bundles from $1,495.",
+                   "Vorio proposal packs: Starter $2,500 a month for 10 submissions, Team $8,000 for 30, Premium $14,000 for 60. Other GovCon services are quoted after a free call.",
                    pricing, "/pricing", [faq_ld(PRICING_FAQ)]))
 
 # ---------------------------------------------------------------- PARTNERS
@@ -930,14 +940,14 @@ pages.append(write("/contact", "Contact Vorio Advisory | Book a Free Call",
 # ---------------------------------------------------------------- SERVICES INDEX (lifecycle map)
 cols = ""
 for key, num, name, line in STAGES:
-    items = "".join(f'<a class="lm-item" data-paths="{PATHS_OF[x["slug"]]}" href="/services/{x["slug"]}"><span>{e(x["name"])}<small>{e(PRICES[x["slug"]][0])} {e(PRICES[x["slug"]][1])}</small></span><i>→</i></a>'
+    items = "".join(f'<a class="lm-item" data-paths="{PATHS_OF[x["slug"]]}" href="/services/{x["slug"]}"><span>{e(x["name"])}<small>{e(svc_price(x["slug"])[0])} {e(svc_price(x["slug"])[1])}</small></span><i>→</i></a>'
                     for x in SERVICES if STAGE_OF[x["slug"]] == key)
     items += "".join(f'<a class="lm-item x" data-paths="{pp}" href="{h}">{e(nm)}<i>→</i></a>' for nm, h, st, pp in EXTRAS if st == key)
     cols += f'<div class="lm-col"><div class="lm-head"><span class="lm-dot"></span><p class="n">{num}</p><h2>{e(name)}</h2><p>{e(line)}</p></div>{items}</div>'
 services = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Services</p>
-          {secthead("THE GOVCON ONE-STOP SHOP", "Federal contracting services\nfor small businesses", "Registration, certifications, marketing, bids, proposals, GSA and teaming. One team that knows your business at every stage, instead of five vendors who each know a piece.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          {secthead("THE GOVCON ONE-STOP SHOP", "Federal contracting services for small businesses", "Registration, certifications, marketing, bids, proposals, GSA and teaming. One team that knows your business at every stage, instead of five vendors who each know a piece.", "h1").replace('<h1>', '<h1 class="page-title">')}
           <div class="actions"><a class="btn btn-primary" href="/start">I’m just starting out&nbsp;→</a><a class="btn btn-outline" href="/grow">I already bid and want to grow&nbsp;→</a></div>
         </div>
       </section>
@@ -956,18 +966,18 @@ pages.append(write("/services/index", "Federal Contracting Services: SAM, Certif
 # ---------------------------------------------------------------- SERVICE PAGES
 # Plain page titles: the h1 names the service and who it is for (design review, 2026-12-11).
 SVC_H1 = {
-    "sam-registration": "SAM.gov registration help\nfor small businesses", "certifications": "Small business\ncertification help",
-    "vosb-sdvosb": "VOSB and SDVOSB certification\nfor veteran-owned firms", "wosb-edwosb": "WOSB and EDWOSB certification\nfor women-owned firms",
-    "hubzone": "HUBZone certification\nfor small businesses", "8a-business-development": "8(a) program applications\nand support",
-    "minority-business-enterprise": "MBE certification for\nminority-owned firms", "veteran-business-enterprise": "VBE certification for\nveteran-owned firms",
-    "womens-business-enterprise": "WBE certification for\nwomen-owned firms", "gsa-schedule": "GSA Schedule help\nfor small contractors",
-    "bid-proposal-development": "Federal proposal writing\nfor small businesses", "proposal-management": "Proposal management\nfor small contractors",
-    "opportunity-intelligence": "Federal bid sourcing\nand qualification", "capability-statements": "Capability statements\nfor federal contractors",
-    "supplier-diversity": "Supplier diversity\nprogram support", "email-marketing": "Email outreach to\nfederal buyers and primes",
-    "website-development": "Websites for\ngovernment contractors", "business-development": "Business development for\ngovernment contractors",
-    "naics-dsbs": "NAICS codes and\nSBA DSBS profile setup", "past-performance": "Past performance\nwrite-ups and references",
-    "teaming-agreements": "Teaming agreements and\nsubcontracting support", "contract-management": "Contract management\nafter award",
-    "cmmc-readiness": "CMMC readiness for\ndefense contractors", "sbir-sttr": "SBIR and STTR proposals\nfor small businesses",
+    "sam-registration": "SAM.gov registration help for small businesses", "certifications": "Small business certification help",
+    "vosb-sdvosb": "VOSB and SDVOSB certification for veteran-owned firms", "wosb-edwosb": "WOSB and EDWOSB certification for women-owned firms",
+    "hubzone": "HUBZone certification for small businesses", "8a-business-development": "8(a) program applications and support",
+    "minority-business-enterprise": "MBE certification for minority-owned firms", "veteran-business-enterprise": "VBE certification for veteran-owned firms",
+    "womens-business-enterprise": "WBE certification for women-owned firms", "gsa-schedule": "GSA Schedule help for small contractors",
+    "bid-proposal-development": "Federal proposal writing for small businesses", "proposal-management": "Proposal management for small contractors",
+    "opportunity-intelligence": "Federal bid sourcing and qualification", "capability-statements": "Capability statements for federal contractors",
+    "supplier-diversity": "Supplier diversity program support", "email-marketing": "Email outreach to federal buyers and primes",
+    "website-development": "Websites for government contractors", "business-development": "Business development for government contractors",
+    "naics-dsbs": "NAICS codes and SBA DSBS profile setup", "past-performance": "Past performance write-ups and references",
+    "teaming-agreements": "Teaming agreements and subcontracting support", "contract-management": "Contract management after award",
+    "cmmc-readiness": "CMMC readiness for defense contractors", "sbir-sttr": "SBIR and STTR proposals for small businesses",
 }
 # Short name used in section headings, so no two service pages share the same headings.
 SVC_SHORT = {
@@ -1008,7 +1018,7 @@ for s in SERVICES:
               <p class="intro">{e(s["intro"])}</p>
               <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">{BOOK}&nbsp;→</a><a class="btn btn-outline" href="/free-analysis">Free company analysis</a></div>
             </div>
-            <aside class="summary"><p class="eyebrow">{e(s["name"])}</p><div class="svc-price"><b>{e(PRICES[s["slug"]][0])}</b><span>{e(PRICES[s["slug"]][1])}</span></div><p class="svc-pnote">{e(PRICES[s["slug"]][2])}</p><ul class="ticks" style="margin:0">{summ}</ul><a class="btn btn-light btn-block" href="{BOOK_URL}">{BOOK}&nbsp;→</a><p class="svc-who">20 minutes with Elijah, the founder. Free.</p></aside>
+            <aside class="summary"><p class="eyebrow">{e(s["name"])}</p><div class="svc-price"><b>{e(svc_price(s["slug"])[0])}</b><span>{e(svc_price(s["slug"])[1])}</span></div><p class="svc-pnote">{e(svc_price(s["slug"])[2])}</p><ul class="ticks" style="margin:0">{summ}</ul><a class="btn btn-light btn-block" href="{BOOK_URL}">{BOOK}&nbsp;→</a><p class="svc-who">20 minutes with Elijah, the founder. Free.</p></aside>
           </div>
         </div>
       </section>
@@ -1092,7 +1102,7 @@ QUIZ = [
     ("Do you work with primes or teaming partners?", [("Yes, regularly", 10), ("One or two, now and then", 5), ("Not yet", 0)], "teaming-agreements", "Team with primes from the Vorio network"),
 ]
 quiz_json = json.dumps({"q": [{"t": q, "o": [[a, v] for a, v in opts], "s": slug, "fix": fix, "name": SV[slug]["name"],
-                               "price": PRICES[slug][0] + " " + PRICES[slug][1]} for q, opts, slug, fix in QUIZ]}, ensure_ascii=False).replace("</", "<\\/")
+                               "price": (svc_price(slug)[0] + " " + svc_price(slug)[1]).strip()} for q, opts, slug, fix in QUIZ]}, ensure_ascii=False).replace("</", "<\\/")
 quiz_form = form("Email me my roadmap", "Readiness Score from vorioadvisory.com", [NAME, WORK], "Send my roadmap",
                  "Received. Your roadmap is on its way within one business day.", select=False, form_id="quiz-form").replace(
     '<input type="hidden" name="_captcha" value="false" />',
@@ -1139,7 +1149,7 @@ CERTS = [
     ("VOSB / SDVOSB", "vosb-sdvosb", "51% owned and controlled by veterans; SDVOSB owners have a service-connected disability", "Certified by SBA VetCert; disability rating from VA", "SDVOSB set-asides and sole-source awards; VA priority for both"),
     ("HUBZone", "hubzone", "Principal office in a HUBZone and at least 35% of employees living in one", "51% owned and controlled by U.S. citizens; ongoing residency checks", "HUBZone set-asides and a 10% price evaluation preference"),
 ]
-cert_rows = "".join(f'<tr><th scope="row"><a href="/services/{slug}">{e(n)}</a></th><td>{e(who)}</td><td>{e(more)}</td><td>{e(gets)}</td><td>Free</td><td><b>{e(PRICES[slug][0])}</b></td></tr>' for n, slug, who, more, gets in CERTS)
+cert_rows = "".join(f'<tr><th scope="row"><a href="/services/{slug}">{e(n)}</a></th><td>{e(who)}</td><td>{e(more)}</td><td>{e(gets)}</td><td>Free</td></tr>' for n, slug, who, more, gets in CERTS)
 CHECK_Q = [("woman", "Is the business at least 51% owned and run day to day by one or more women?"),
            ("vet", "Is it at least 51% owned and run by one or more veterans?"),
            ("sdv", "Do those veteran owners have a VA service-connected disability rating?"),
@@ -1173,14 +1183,14 @@ tools_page = f"""      <section class="pagehero gridbg">
       </section>
       <section class="section" id="compare">
         <div class="wrap">
-          {secthead("CERTIFICATION COMPARISON", "The four SBA programs,\nside by side.", "SBA charges nothing to apply for any of them. Vorio’s fee covers preparing and filing a clean application.")}
-          <div class="table-wrap reveal"><table class="ctable"><thead><tr><th>Program</th><th>Who qualifies</th><th>Also required</th><th>What it unlocks</th><th>SBA fee</th><th>Vorio</th></tr></thead><tbody>{cert_rows}</tbody></table></div>
+          {secthead("CERTIFICATION COMPARISON", "The four SBA programs,\nside by side.", "SBA charges nothing to apply for any of them. If you want Vorio to prepare and file the application, we quote it after a free call.")}
+          <div class="table-wrap reveal"><table class="ctable"><thead><tr><th>Program</th><th>Who qualifies</th><th>Also required</th><th>What it unlocks</th><th>SBA fee</th></tr></thead><tbody>{cert_rows}</tbody></table></div>
           <p class="caveat" style="margin-top:18px">Summary only. Rules change: check SBA.gov or ask us before you apply.</p>
         </div>
       </section>
       <section class="section bg-ivory" id="remind">
         <div class="wrap split form-right">
-          <div>{secthead("SAM RENEWAL REMINDER", "Never let your SAM\nregistration lapse.", "A lapsed registration means no awards and no payments. Tell us your expiration date and we will email you 60 and 30 days before it. SAM.gov renewal is free; if you want us to handle it, it is $295, or free on any monthly pack.")}</div>
+          <div>{secthead("SAM RENEWAL REMINDER", "Never let your SAM\nregistration lapse.", "A lapsed registration means no awards and no payments. Tell us your expiration date and we will email you 60 and 30 days before it. SAM.gov renewal is free, and we handle it for free on any monthly pack.")}</div>
           {remind_form}
         </div>
       </section>
