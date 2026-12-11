@@ -101,7 +101,13 @@ def head(title, desc, path, ld=None):
     <meta property="og:type" content="website" />
     <meta property="og:url" content="{canon}" />
     <meta property="og:title" content="{e(title)}" />
-    <meta property="og:description" content="{e(desc)}" />{ldj}
+    <meta property="og:description" content="{e(desc)}" />
+    <meta property="og:image" content="{SITE}/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Vorio Advisory" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0B1D36" />{ldj}
     <link rel="icon" href="/assets/v-mark.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -335,7 +341,7 @@ PACK_COMPARE = [
 ]
 
 def compare_html():
-    head = '<thead><tr><th></th><th>Starter</th><th class="hot">Team<small>MOST CHOSEN</small></th><th>Premium</th></tr></thead>'
+    head = '<thead><tr><td></td><th>Starter</th><th class="hot">Team<small>MOST CHOSEN</small></th><th>Premium</th></tr></thead>'
     body = ""
     for label, vals in PACK_COMPARE:
         if vals is None:
@@ -575,7 +581,7 @@ def stages_html():
     for i, (key, num, name, line) in enumerate(STAGES):
         svcs = [x for x in SERVICES if STAGE_OF[x["slug"]] == key]
         on = i == 0
-        tabs += (f'<li><button type="button" role="tab" id="st-t{i}" aria-controls="st-p{i}" aria-selected="{"true" if on else "false"}" data-i="{i}">'
+        tabs += (f'<li role="presentation"><button type="button" role="tab" id="st-t{i}" aria-controls="st-p{i}" aria-selected="{"true" if on else "false"}" data-i="{i}">'
                  f'<span class="n">{num}</span><span class="nm">{e(name)}</span><span class="ct">{len(svcs)} services</span></button></li>')
         lis = "".join(f'<li><a href="/services/{x["slug"]}"><span><b>{e(x["name"])}</b><small>{e(" · ".join(x["summary"][:3]))}</small></span><i>→</i></a></li>' for x in svcs)
         panels += (f'<div class="st-panel{" on open" if on else ""}" role="tabpanel" id="st-p{i}" aria-labelledby="st-t{i}" data-i="{i}">'
@@ -853,7 +859,7 @@ fa = f"""      <section class="pagehero gridbg">
               <p class="eyebrow">FREE. NO OBLIGATION.</p>
               <h1 class="page-title" style="margin:16px 0 20px">Know where you stand in federal contracting.</h1>
               <p class="lede muted" style="font-size:18px">We review your company the way a contracting officer would, then show you the bids you could go after this month. It costs nothing.</p>
-              <ol class="steps">{''.join(f'<li><span class="n">{n}</span><div><h3>{e(t)}</h3><p>{e(d)}</p></div></li>' for n, t, d in fa_items)}</ol>
+              <ol class="steps">{''.join(f'<li><span class="n">{n}</span><div><h2>{e(t)}</h2><p>{e(d)}</p></div></li>' for n, t, d in fa_items)}</ol>
             </div>
             {form("Request your free analysis", "Free company analysis request", [NAME, WORK, [("UEI or CAGE code", "uei_cage", "text", False, ""), ("NAICS codes (if you know them)", "naics", "text", False, "")], [("Certifications held (optional)", "certifications", "text", False, ""), ("State", "state", "text", False, "address-level1")]], "Send me my analysis", "Received. We will start your analysis and reply within one business day.", select=False)}
           </div>
@@ -942,7 +948,7 @@ for key, num, name, line in STAGES:
     items = "".join(f'<a class="lm-item" data-paths="{PATHS_OF[x["slug"]]}" href="/services/{x["slug"]}"><span>{e(x["name"])}<small>{e(PRICES[x["slug"]][0])} {e(PRICES[x["slug"]][1])}</small></span><i>→</i></a>'
                     for x in SERVICES if STAGE_OF[x["slug"]] == key)
     items += "".join(f'<a class="lm-item x" data-paths="{pp}" href="{h}">{e(nm)}<i>→</i></a>' for nm, h, st, pp in EXTRAS if st == key)
-    cols += f'<div class="lm-col"><div class="lm-head"><span class="lm-dot"></span><p class="n">{num}</p><h3>{e(name)}</h3><p>{e(line)}</p></div>{items}</div>'
+    cols += f'<div class="lm-col"><div class="lm-head"><span class="lm-dot"></span><p class="n">{num}</p><h2>{e(name)}</h2><p>{e(line)}</p></div>{items}</div>'
 services = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Services</p>
@@ -1134,7 +1140,7 @@ TOOLS = [("01", "GovCon Readiness Score", "Ten questions, two minutes. A score o
          ("03", "Certification comparison", "8(a), WOSB, SDVOSB and HUBZone side by side: who qualifies and what each one unlocks.", "#compare", "Compare them"),
          ("04", "Bid / no-bid checklist", "The 15 questions we ask before writing a single word. Print it or save it as a PDF.", "/bid-checklist", "Open the checklist"),
          ("05", "SAM renewal reminder", "Your registration lapses after 365 days. We will email you before it does.", "#remind", "Set a reminder")]
-tools_cards = "".join(f'<a class="card tool" href="{h}"><div class="card-top"><span class="num-badge">{n}</span><span class="cat">FREE</span></div><h3>{e(t)}</h3><p>{e(d)}</p><span class="link">{e(l)} →</span></a>' for n, t, d, h, l in TOOLS)
+tools_cards = "".join(f'<a class="card tool" href="{h}"><div class="card-top"><span class="num-badge">{n}</span><span class="cat">FREE</span></div><h2>{e(t)}</h2><p>{e(d)}</p><span class="link">{e(l)} →</span></a>' for n, t, d, h, l in TOOLS)
 tools_page = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Free tools</p>
@@ -1179,7 +1185,7 @@ for sec, items in BID_CHECK:
     for it in items:
         n += 1
         lis += f'<li><label><input type="checkbox" /> <span><b>{n:02d}</b>{e(it)}</span></label></li>'
-    chk += f'<div class="bc-sec"><h3>{e(sec)}</h3><ul>{lis}</ul></div>'
+    chk += f'<div class="bc-sec"><h2>{e(sec)}</h2><ul>{lis}</ul></div>'
 bidcheck = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / <a href="/free-tools">Free tools</a> / Bid / no-bid checklist</p>
@@ -1219,7 +1225,7 @@ cidk = f"""      <section class="pagehero gridbg cidk-hero">
           <p class="crumb"><a href="/">Home</a> / CIDK</p>
           {secthead("CIDK · CENTRALIZED INTEGRATED DATA KNOWLEDGE", "Win federal work\nwithout the grind.", "CIDK pulls the notices from SAM.gov, screens the ones that fit you, finds and emails the subcontractors, tracks the bid and runs the contract after the award. Every Vorio client is onboarded free.", "h1").replace('<h1>', '<h1 class="page-title">')}
           <div class="actions"><a class="btn btn-primary" href="/free-analysis">Get free CIDK onboarding&nbsp;→</a><a class="btn btn-outline-light" href="{BOOK_URL}">See it on a call</a></div>
-          <figure class="cidk-dash"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" /><figcaption>Illustrative data</figcaption></figure>
+          <figure class="cidk-dash"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" width="1800" height="880" /><span class="demo-tag">Illustrative data</span></figure>
         </div>
       </section>
       <section class="section cidk-mods">

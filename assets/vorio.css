@@ -590,7 +590,7 @@ a.card:hover .link,.link:hover{letter-spacing:.02em}
 .ctable thead th{background:var(--navy);color:#fff;font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .ctable tbody th a{color:var(--navy);font-weight:600}
 .ctable tbody tr{transition:background .2s}.ctable tbody tr:hover{background:var(--pale)}
-.ctable td:last-child b{color:var(--blue)}
+.ctable td:last-child b{color:#1659d9}
 .bidcheck{max-width:900px}
 .bc-score{position:sticky;top:96px;z-index:2;display:inline-flex;gap:6px;align-items:baseline;background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;margin-bottom:24px;font-weight:500}
 .bc-score b{font-size:22px}

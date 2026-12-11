@@ -485,3 +485,20 @@ a.card:hover h3{color:var(--blue)}
 .brand img{width:36px;height:auto}
 .brand-text b{display:block;font-family:Manrope,var(--sans);font-weight:500;font-size:27px;letter-spacing:-.02em;line-height:1}
 .brand-text small{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:8px;letter-spacing:.55em;margin-top:5px}
+/* ===== Design review, round 1: fixes ===== */
+.rm-body{opacity:1;transform:none}
+@media (max-width:900px){.hero-sub{grid-template-columns:1fr}.hero-sub .acts{align-items:stretch}}
+@media (max-width:600px){.hero-sub .acts .btn,.actions .btn,.px-close .acts .btn,.side .btn{width:100%;justify-content:center}.actions{flex-direction:column;align-items:stretch}}
+.eyebrow,.cat,.crumb,.lbl,.quiz-count,.ph{font-size:12.5px;letter-spacing:.1em}
+@media (pointer:coarse){.tl,.link{padding:12px 0}.crumb a{display:inline-block;padding:15px 0}.px-ft a:not(.brand),.px-ft span{padding:12px 0}.chip{padding:13px 16px}.navlinks a{min-height:44px}}
+.card.tool h2{font-size:28px;line-height:1.1;letter-spacing:-.03em;margin:0}
+.steps h2{font-size:20px;line-height:1.6;letter-spacing:-.025em;margin:0}
+.bc-sec h2{font-size:28px;line-height:1.6;letter-spacing:-.035em;margin:26px 0 8px}
+.lm-head h2{font-size:26px;line-height:1.6;letter-spacing:-.035em;margin:4px 0 6px}
+.st-list button[aria-selected="false"] .nm{color:#7a8494}
+.tag,.brow small,.ctable b,.tl.blue{color:#1659d9}
+.summary .kicker,.summary .eyebrow{color:#AEB7C4}
+.yah li{color:var(--slate)}.yah li b{color:var(--slate)}
+figure{position:relative}
+.demo-tag{position:absolute;right:12px;bottom:12px;background:rgba(11,29,54,.85);color:#fff;font:500 12px/1 var(--sans);letter-spacing:.06em;padding:7px 10px;border-radius:2px}
+.ctable td b{color:#1659d9}
