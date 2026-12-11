@@ -43,7 +43,7 @@ SPOTLIGHT = dict(name="McCray Group Ventures", url="https://mccraygroupventures.
                  role="Vorio ran everything for them, from building their first federal pipeline to their first win.", quote=None)
 # CEO: name shown in the CEO section signature. None shows the title only.
 CEO_NAME = "Elijah Stolarski"
-CEO_NAVY = "Aviation Boatswain’s Mate, U.S. Navy, 2017–2020"
+CEO_NAVY = "Aviation Boatswain’s Mate (Fuels), U.S. Navy, 2017–2020"
 # Service prices approved by Boss on 2026-12-08: slug -> (price, unit, note)
 PRICES = {
     "sam-registration": ("$495", "one-time", "Includes your SBA DSBS profile. Renewals $295, free on any monthly pack."),
@@ -542,15 +542,16 @@ CEO_HTML = f"""      <section class="section bg-ivory" id="ceo">
           </div>
           <div>
             <p class="eyebrow">A WORD FROM THE CEO</p>
-            <blockquote>I helped contractors on the flight deck. I still help them now.</blockquote>
+            <blockquote>Our philosophy is simple: as you grow, we grow.</blockquote>
             <div class="letter">
-              <p>Dear business owner,</p>
-              <p>My first days on the Navy’s big fighter-jet carriers, as an Aviation Boatswain’s Mate, were also my first time working alongside contractors. The small businesses that kept the ship running came aboard to fix, supply and maintain, and part of my job was helping them get what they needed to do theirs.</p>
-              <p>I noticed something then that I have never forgotten. The firms doing the best work were rarely the ones winning the most contracts. They were too busy doing the job to chase the next bid.</p>
-              <p>That is why I started Vorio. I helped them back then, and I still help them now. Today the help comes earlier: we find the bids worth your time, price them with real supplier quotes, write them and get them in on time. You approve and sign.</p>
-              <p>We put our prices on this website because you should know what you are buying before you call. And we grow when you grow. That is the deal, and it is the only one I would want.</p>
-              <p>If you are good at the work and short on hours, I would like to hear from you.</p>
-              <p>Sincerely,</p>
+              <p>{e("During my time in the United States Navy as an Aviation Boatswain’s Mate (Fuels) aboard an aircraft carrier, I gained a firsthand appreciation for the role government contractors play in supporting our nation's military. Working in a fast-paced environment where the safe and continuous fueling of naval aircraft was essential to mission readiness, I saw the importance of the contractors who helped maintain our critical systems, equipment, and operational capabilities.")}</p>
+              <p>{e('As I transitioned into the government contracting industry, I began to recognize a challenge that many businesses face. Some of the most capable companies have the expertise and resources to perform government contracts but lack the time or dedicated personnel to pursue them effectively.')}</p>
+              <p>{e('That is why I founded Vorio Advisory.')}</p>
+              <p>{e('I wanted to build a company that gives business owners the ability to pursue government contracting opportunities without taking their attention away from running their businesses. From opportunity identification and supplier sourcing to pricing, proposal development, and submission, we work alongside our clients throughout the procurement process.')}</p>
+              <p>{e('I believe in doing business with transparency, accountability, and a genuine commitment to the success of those we work with. That is why we make our pricing straightforward and align our growth with yours.')}</p>
+              <p>{e('Our philosophy is simple: as you grow, we grow.')}</p>
+              <p>{e('I look forward to earning your trust and contributing to the continued success of your business.')}</p>
+              <p>{e('Sincerely,')}</p>
             </div>
             <p class="sig">{ceo_sig}</p>
             {f'<p style="margin-top:14px"><a class="link" href="{LINKEDIN_URL}" target="_blank" rel="noopener">Connect with Elijah on LinkedIn →</a></p>' if LINKEDIN_URL else ""}
@@ -683,10 +684,10 @@ home = f"""      <section class="px-hero">
           {secthead("Leadership", "A word from the founder.")}
           <div class="px-lead">
             <figure class="reveal"><img src="/assets/ceo-navy-duo.jpg" alt="Elijah Stolarski in U.S. Navy uniform" /><div class="inset"><img src="/assets/ceo-now-duo.jpg" alt="Elijah Stolarski today" /></div>
-              <figcaption class="eyebrow">Then: Aviation Boatswain’s Mate, U.S. Navy · Now: Founder &amp; CEO</figcaption></figure>
-            <div class="reveal"><blockquote>I helped contractors on the flight deck. I still help them now.</blockquote>
-              <div class="letter"><p>On the Navy’s fighter-jet carriers, the small businesses that kept the ship running came aboard to fix, supply and maintain. Part of my job was helping them do theirs.</p>
-              <p>The firms doing the best work were rarely the ones winning the most contracts. They were too busy doing the job to chase the next bid. That is why I started Vorio.</p></div>
+              <figcaption class="eyebrow">Then: Aviation Boatswain’s Mate (Fuels), U.S. Navy · Now: Founder &amp; CEO</figcaption></figure>
+            <div class="reveal"><blockquote>Our philosophy is simple: as you grow, we grow.</blockquote>
+              <div class="letter"><p>{e('As I transitioned into the government contracting industry, I began to recognize a challenge that many businesses face. Some of the most capable companies have the expertise and resources to perform government contracts but lack the time or dedicated personnel to pursue them effectively.')}</p>
+              <p>{e('That is why I founded Vorio Advisory.')}</p></div>
               <p class="sig">{e(CEO_NAME)}</p><p class="eyebrow">Founder &amp; CEO</p>
               <p style="margin-top:30px;display:flex;gap:36px;flex-wrap:wrap"><a class="tl" href="/about#ceo">Read the full letter <i>→</i></a><a class="tl" href="{LINKEDIN_URL}" target="_blank" rel="noopener">Connect on LinkedIn <i>→</i></a></p></div>
           </div>
