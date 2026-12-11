@@ -55,7 +55,7 @@ document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 requestAnimationFrame(()=>document.documentElement.classList.add('loaded'));
 // Count-up numbers, started when they scroll into view
-const runCount=el=>{const end=+el.dataset.count,pre=el.dataset.pre||'',post=el.dataset.post||'';const t0=performance.now(),d=1400;
+const runCount=el=>{const end=+el.dataset.count,pre=el.dataset.pre||'',post=el.dataset.post||'';const t0=performance.now(),d=700;
   const step=t=>{const k=Math.min(1,(t-t0)/d),v=Math.round(end*(1-Math.pow(1-k,3)));el.textContent=pre+(end>=10000?v.toLocaleString('en-US'):v)+post;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 if(!reduce&&'IntersectionObserver' in window){const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cio.unobserve(e.target);runCount(e.target)}}),{threshold:.6});
   document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));}

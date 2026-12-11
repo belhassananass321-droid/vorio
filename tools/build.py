@@ -115,8 +115,7 @@ def head(title, desc, path, ld=None):
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Manrope:wght@500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/assets/vorio.css" />
-    <link rel="stylesheet" href="/assets/premium.css" />
+    <link rel="stylesheet" href="/assets/site.css" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -1256,7 +1255,7 @@ for i, (img, tag, h, d, pts) in enumerate(CIDK_MODS):
 cidk = f"""      <section class="pagehero gridbg cidk-hero">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / CIDK</p>
-          {secthead("CIDK · CENTRALIZED INTEGRATED DATA KNOWLEDGE", "CIDK: pipeline software,\nfree for Vorio clients", "CIDK pulls the notices from SAM.gov, screens the ones that fit you, finds and emails the subcontractors, tracks the bid and runs the contract after the award. Every Vorio client is onboarded free.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          {secthead("CIDK · CENTRALIZED INTEGRATED DATA KNOWLEDGE", "Pipeline software,\nfree for Vorio clients", "CIDK pulls the notices from SAM.gov, screens the ones that fit you, finds and emails the subcontractors, tracks the bid and runs the contract after the award. Every Vorio client is onboarded free.", "h1").replace('<h1>', '<h1 class="page-title">')}
           <div class="actions"><a class="btn btn-primary" href="/free-analysis">Get free CIDK onboarding&nbsp;→</a><a class="btn btn-outline-light" href="{BOOK_URL}">{BOOK}</a></div>
           <figure class="cidk-dash"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" width="1800" height="880" /><span class="demo-tag">Illustrative data</span></figure>
         </div>
