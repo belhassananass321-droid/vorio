@@ -127,3 +127,5 @@ document.querySelectorAll('.px-tabs').forEach(t=>{const bs=[...t.querySelectorAl
   bs.forEach((b,i)=>{b.addEventListener('click',()=>go(i));b.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches)go(i)});
     b.addEventListener('keydown',ev=>{if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();const n=(i+(ev.key==='ArrowDown'?1:4))%5;bs[n].focus();go(n)}})});});
 document.querySelectorAll('.st-mob').forEach(b=>b.addEventListener('click',()=>{const p=b.closest('.st-panel'),o=!p.classList.contains('open');p.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}));
+// Phone booking bar: shows once the visitor scrolls past the first screen
+(()=>{const bar=document.querySelector('.m-bar');if(!bar)return;const up=()=>bar.classList.toggle('show',scrollY>innerHeight*.8);up();addEventListener('scroll',up,{passive:true});})();

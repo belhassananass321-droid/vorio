@@ -178,6 +178,7 @@ def footer():
         </div>
       </div>
     </footer>
+    <a class="m-bar" href="{BOOK_URL}">{BOOK} <i>→</i></a>
     <script src="/assets/site.js" defer></script>
   </body>
 </html>
@@ -656,14 +657,7 @@ home = f"""      <section class="px-hero">
         <div class="wrap">
           {secthead("What we do", "Everything between you and a federal award.", "Five stages, 24 services, one team. Start wherever you are today. We take you to the next stage, and the one after that.")}
           {stages_html()}
-          <p style="margin-top:40px"><a class="tl" href="/services/">See all {len(SERVICES)} services <i>→</i></a></p>
-        </div>
-      </section>
-      <section class="section dark">
-        <div class="wrap">
-          {secthead("Where are you today", "Two paths.\nSame destination.")}
-          {px_paths()}
-          <p class="quiz-line reveal">Not sure which path? <a class="tl light" href="/readiness">Take the 2-minute Readiness Score <i>→</i></a></p>
+          <p style="margin-top:40px;display:flex;gap:16px 36px;flex-wrap:wrap"><a class="tl" href="/services/">See all {len(SERVICES)} services <i>→</i></a><a class="tl" href="/start">New to federal work? See the starting roadmap <i>→</i></a><a class="tl" href="/readiness">Take the 2-minute Readiness Score <i>→</i></a></p>
         </div>
       </section>
       <section class="section">
@@ -675,16 +669,14 @@ home = f"""      <section class="px-hero">
       </section>
       <section class="section bg-white">
         <div class="wrap">
-          {secthead("Included free · CIDK", "Your whole pipeline,\nin one workspace.", "Every Vorio client gets free onboarding onto CIDK, our partner software. Notices screened, subs sourced, bids priced and contracts run. You see everything we do, live.")}
-          <figure class="px-shot reveal"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" loading="lazy" /><figcaption class="eyebrow">CIDK dashboard · illustrative data</figcaption></figure>
-          <p style="margin-top:36px;display:flex;gap:36px;flex-wrap:wrap"><a class="tl" href="/cidk">Take the CIDK tour <i>→</i></a><a class="tl" href="/free-analysis">Get onboarded free <i>→</i></a></p>
-        </div>
-      </section>
-      <section class="section">
-        <div class="wrap">
-          {secthead("Partnerships", "Win subcontract work\nin your state.", "Vorio works with a network of 500+ primes and partners. Partners get access to it, so they can win sub work where they already operate. Terms are agreed with each partner.")}
-          {partner_rows}
-          <p style="margin-top:40px"><a class="tl" href="/partners">Become a partner <i>→</i></a></p>
+          {secthead("Also included", "CIDK software and the partner network")}
+          <div class="px-duo">
+            <div><figure class="px-shot"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" width="1800" height="880" loading="lazy" /><span class="demo-tag">Illustrative data</span></figure>
+              <h3>CIDK pipeline software, free for clients</h3><p>Notices screened, subs sourced, bids priced and contracts run, in one workspace. You see everything we do, live.</p>
+              <a class="tl" href="/cidk">Take the CIDK tour <i>→</i></a></div>
+            <div><h3>Sub work in your state, through 500+ primes and partners</h3><p>Partners get introductions to primes that need what they do, as a network member, teaming partner or strategic partner. Terms are agreed with each partner.</p>
+              <a class="tl" href="/partners">See partner options <i>→</i></a></div>
+          </div>
         </div>
       </section>
       <section class="section bg-ivory">
@@ -803,7 +795,7 @@ pricing = f"""      <section class="pagehero">
           {faq_html(PRICING_FAQ)}
         </div>
       </section>
-{PROMISE_HTML}{cta("Not sure which pack fits?", "Start with the free company analysis. It shows how many bids you could be going after each month.")}"""
+{cta("Not sure which pack fits?", "Start with the free company analysis. It shows how many bids you could be going after each month.")}"""
 pages.append(write("/pricing", "Federal Proposal Writing Prices: Monthly Packs | Vorio Advisory",
                    "Every Vorio price on one page. Proposal packs from $2,500 a month, SAM registration $495, certifications from $695, GSA Schedule $11,500, and bundles from $1,495.",
                    pricing, "/pricing", [faq_ld(PRICING_FAQ)]))
@@ -811,7 +803,7 @@ pages.append(write("/pricing", "Federal Proposal Writing Prices: Monthly Packs |
 # ---------------------------------------------------------------- PARTNERS
 popts = "".join(f"""<div class="card white"><h3>{e(t)}</h3><p>{e(d)}</p><ul class="ticks" style="margin:0">{''.join(f'<li style="color:var(--navy)">{e(x)}</li>' for x in f)}</ul>
               <p class="cat" style="margin-top:8px">BEST FOR</p><p style="color:var(--navy);font-weight:600;font-size:14px">{e(b)}</p>
-              <a class="btn btn-outline" style="margin-top:auto;justify-content:center" href="#form">Talk about this option&nbsp;→</a></div>""" for t, d, f, b in PARTNER_OPTS)
+              <a class="btn btn-outline" style="margin-top:auto;justify-content:center" href="#form">Apply as a {e(t.lower())}&nbsp;→</a></div>""" for t, d, f, b in PARTNER_OPTS)
 how = [("01", "Profile", "We review your capabilities, NAICS codes, certifications and state."),
        ("02", "Match", "We find primes in the network that need what you do."),
        ("03", "Introduce", "We make the introduction and prepare your part of the bid."),
@@ -860,20 +852,10 @@ fa = f"""      <section class="pagehero gridbg">
             <div>
               <p class="eyebrow">FREE. NO OBLIGATION.</p>
               <h1 class="page-title" style="margin:16px 0 20px">Know where you stand in federal contracting.</h1>
-              <p class="lede muted" style="font-size:18px">We review your company the way a contracting officer would, then show you the bids you could go after this month. It costs nothing.</p>
+              <p class="lede muted" style="font-size:18px">We review your company the way a contracting officer would, then send a plain-language write-up and walk you through it in 20 minutes. It costs nothing.</p>
               <ol class="steps">{''.join(f'<li><span class="n">{n}</span><div><h2>{e(t)}</h2><p>{e(d)}</p></div></li>' for n, t, d in fa_items)}</ol>
             </div>
             {form("Request your free analysis", "Free company analysis request", [NAME, WORK, [("UEI or CAGE code", "uei_cage", "text", False, ""), ("NAICS codes (if you know them)", "naics", "text", False, "")], [("Certifications held (optional)", "certifications", "text", False, ""), ("State", "state", "text", False, "address-level1")]], "Send me my analysis", "Received. We will start your analysis and reply within one business day.", select=False)}
-          </div>
-        </div>
-      </section>
-      <section class="section">
-        <div class="wrap">
-          {secthead("WHAT HAPPENS NEXT", "Three steps.")}
-          <div class="grid g3">
-            <div class="card"><p class="n">01</p><h3>We review</h3><p>Our team pulls your public records and matches open bids.</p></div>
-            <div class="card"><p class="n">02</p><h3>You get the write-up</h3><p>A plain-language report and your CIDK login.</p></div>
-            <div class="card"><p class="n">03</p><h3>20-minute walkthrough</h3><p>We go through it together and agree what to do next, if anything.</p></div>
           </div>
         </div>
       </section>
@@ -1092,7 +1074,7 @@ for k, other in (("start", "grow"), ("grow", "start")):
           <ol class="jmap"><li class="rm-line" aria-hidden="true"><span></span></li>{rm}</ol>
         </div>
       </section>
-{PROMISE_HTML}{cta("Ready for step one?", "Book a call or start with the free company analysis. We will tell you exactly where you are on this path.")}"""
+{cta("Ready for step one?", "Book a call or start with the free company analysis. We will tell you exactly where you are on this path.")}"""
     pages.append(write(j["path"], ("Start Government Contracting: Step-by-Step Roadmap" if k == "start" else "Grow Your Federal Contracting Business: Roadmap") + " | Vorio Advisory",
                        j["lede"][:155], body, "/services/"))
 

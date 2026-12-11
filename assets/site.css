@@ -905,3 +905,14 @@ h1,h2,h3{text-wrap:balance}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal,.px-packs.reveal,.px-tabs.reveal,.cm.reveal{opacity:1!important;transform:none!important}.px-hero h1 .ln>span{transform:none!important}}
 @media (max-width:960px){.navlinks{gap:0}.navlinks>a:not(.btn),.has-mega>a{padding:14px 0}.navlinks .m-only{padding:12px 0 12px 18px}}
+/* ===== Design review, round 4: structure ===== */
+.px-duo{display:grid;grid-template-columns:7fr 5fr;gap:var(--gut);align-items:start}
+.px-duo h3{font-size:clamp(22px,2vw,28px);letter-spacing:-.03em;margin:28px 0 10px}
+.px-duo>div:last-child h3{margin-top:0}
+.px-duo p{color:var(--slate);max-width:52ch;margin-bottom:18px}
+.px-duo>div:last-child{border-left:1px solid var(--rule);padding-left:var(--gut)}
+@media (max-width:860px){.px-duo{grid-template-columns:1fr}.px-duo>div:last-child{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:36px}}
+.m-bar{display:none}
+@media (max-width:700px){.m-bar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;justify-content:center;align-items:center;gap:10px;min-height:52px;background:var(--ink);color:var(--paper);font:600 16px/1 var(--sans);text-decoration:none;border-radius:2px;box-shadow:0 8px 24px rgba(11,29,54,.25);transform:translateY(160%);transition:transform var(--dur-base) var(--ease-out)}.m-bar i{font-style:normal}.m-bar.show{transform:none}body.nav-open .m-bar{display:none}.px-ft{padding-bottom:84px}}
+.quiz-sec{padding-top:clamp(16px,2vw,32px)}
+.quiz-hero{padding-bottom:clamp(24px,3vw,40px)}
