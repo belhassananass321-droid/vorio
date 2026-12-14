@@ -53,6 +53,16 @@ const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forE
 document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in'));
 
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// CIDK recordings: load and play only on screen; reduced motion keeps the still poster with a play button
+(()=>{const vs=[...document.querySelectorAll('.cvid video')];if(!vs.length)return;
+  const load=v=>{if(!v.src){v.src=v.dataset.src}};
+  const set=(b,p)=>{b.classList.toggle('paused',p);b.setAttribute('aria-label',(p?'Play':'Pause')+' the CIDK recording')};
+  vs.forEach(v=>{const b=v.parentNode.querySelector('.vbtn');v.userPaused=reduce;if(b){b.hidden=false;set(b,reduce);
+    b.addEventListener('click',()=>{if(v.paused){v.userPaused=false;load(v);v.play().catch(()=>{});set(b,false)}else{v.userPaused=true;v.pause();set(b,true)}})}});
+  if(!('IntersectionObserver' in window)){if(!reduce)vs.forEach(v=>{load(v);v.play().catch(()=>{})});return}
+  const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.userPaused){load(v);v.play().catch(()=>{})}}else if(!v.paused)v.pause()}),{rootMargin:'200px 0px',threshold:.1});
+  vs.forEach(v=>vio.observe(v));})();
 requestAnimationFrame(()=>document.documentElement.classList.add('loaded'));
 // Count-up numbers, started when they scroll into view
 const runCount=el=>{const end=+el.dataset.count,pre=el.dataset.pre||'',post=el.dataset.post||'';const t0=performance.now(),d=700;

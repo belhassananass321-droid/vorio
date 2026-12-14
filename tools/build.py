@@ -520,6 +520,15 @@ PATHS_HTML = paths_html() + """      <section class="quiz-band">
       </section>
 """
 
+# Boss 2026-12-14: real CIDK screen recordings (sample data). Loops load only when on screen; poster = still.
+CIDK_DIMS = {'dashboard': (1600, 722), 'capture': (1600, 1070), 'sourcing': (1600, 960), 'proposals': (1600, 1196), 'operations': (1600, 1330), 'intelligence': (1600, 1254), 'security': (1600, 868), 'map': (1600, 704)}
+def cvid(name, alt, cls="cm-img", extra="", tag=True, lazy=True):
+    w, h = CIDK_DIMS[name]
+    t = '<span class="demo-tag">Sample data</span>' if tag else ''
+    return (f'<figure class="{cls} cvid{extra}"><video muted loop playsinline preload="none" width="{w}" height="{h}" '
+            f'poster="/assets/cidk/{name}.jpg" data-src="/assets/cidk/{name}.mp4" aria-label="{e(alt)}"></video>'
+            f'<button class="vbtn" type="button" aria-label="Pause the CIDK recording" hidden></button>{t}</figure>')
+
 CIDK_TEASER = f"""      <section class="section cidk-teaser">
         <div class="wrap">
           <div class="ct-grid">
@@ -529,7 +538,7 @@ CIDK_TEASER = f"""      <section class="section cidk-teaser">
               <p class="lede">Every Vorio client gets free onboarding onto CIDK, our partner software. Notices screened, subs sourced, bids priced and contracts run, from notice to closeout. You see everything we do, live.</p>
               <div class="actions"><a class="btn btn-primary" href="/cidk">Take the CIDK tour&nbsp;→</a><a class="btn btn-outline" href="/free-analysis">Get onboarded free</a></div>
             </div>
-            <figure class="ct-shot"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" loading="lazy" /><figcaption>Illustrative data</figcaption></figure>
+            {cvid("dashboard", "CIDK dashboard recording, sample data", "ct-shot")}
           </div>
         </div>
       </section>
@@ -684,7 +693,7 @@ home = f"""      <section class="px-hero">
         <div class="wrap">
           {secthead("Also included", "CIDK software and the partner network")}
           <div class="px-duo">
-            <div><figure class="px-shot"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" width="1800" height="880" loading="lazy" /><span class="demo-tag">Illustrative data</span></figure>
+            <div>{cvid("dashboard", "CIDK dashboard recording, sample data", "px-shot")}
               <h3>CIDK pipeline software, free for clients</h3><p>Notices screened, subs sourced, bids priced and contracts run, in one workspace. You see everything we do, live.</p>
               <a class="tl" href="/cidk">Take the CIDK tour <i>→</i></a></div>
             <div><h3>Sub work in your state, through 500+ primes and partners</h3><p>Partners get introductions to primes that need what they do, as a network member, teaming partner or strategic partner. Terms are agreed with each partner.</p>
@@ -1239,21 +1248,22 @@ CIDK_MODS = [
     ("operations", "OPERATIONS", "Contracts after award", "Contracts, task orders, option years, funded against invoiced, a twelve-month cash-flow projection, deliverables, past performance and closeout.",
      ["A health read on every contract: on track, watch or at risk", "Operations report with projections and P&L, to Excel", "Government contacts and sub compliance on the record"]),
     ("intelligence", "INTELLIGENCE", "Incumbent research", "The incumbent from the notice, USAspending and FPDS, with the last award, when it ends and the offers it drew. A contract radar tracks awards coming due.",
-     ["Incumbent, last award, contract end and offers received", "Get notified when a watched contract’s recompete posts", "Competitors matched by UEI with lifetime obligations"]),
+     ["Incumbent, last award, contract end and offers received", "Get notified when a watched contract’s recompete posts", "Competitors matched by UEI with lifetime obligations"]),    ("security", "SECURITY", "Team access and activity", "Each person on your team gets none, view or edit rights on each part of the workspace, and can be limited to the clients assigned to them. Access is checked on every request.",
+     ["Rights set area by area: opportunities, outreach, quotes, contracts", "Assigned-only access for staff who work a few clients", "An activity log of who did what, and when"]),
 ]
 mods = ""
 for i, (img, tag, h, d, pts) in enumerate(CIDK_MODS):
     li = "".join(f"<li>{e(x)}</li>" for x in pts)
     mods += f"""<div class="cm{' flip' if i % 2 else ''} reveal">
             <div class="cm-txt"><p class="eyebrow">0{i+1} · {tag}</p><h2>{e(h)}</h2><p>{e(d)}</p><ul class="ticks check">{li}</ul></div>
-            <figure class="cm-img"><img src="/assets/cidk/{img}.jpg" alt="CIDK {tag.lower()} screen (illustrative data)" loading="lazy" /></figure>
+            {cvid(img, f"CIDK {h.lower()} recording, sample data")}
           </div>"""
 cidk = f"""      <section class="pagehero gridbg cidk-hero">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / CIDK</p>
           {secthead("CIDK · CENTRALIZED INTEGRATED DATA KNOWLEDGE", "Pipeline software,\nfree for Vorio clients", "CIDK pulls the notices from SAM.gov, screens the ones that fit you, finds and emails the subcontractors, tracks the bid and runs the contract after the award. Every Vorio client is onboarded free.", "h1").replace('<h1>', '<h1 class="page-title">')}
           <div class="actions"><a class="btn btn-primary" href="/free-analysis">Get free CIDK onboarding&nbsp;→</a><a class="btn btn-outline-light" href="{BOOK_URL}">{BOOK}</a></div>
-          <figure class="cidk-dash"><img src="/assets/cidk/dashboard.jpg" alt="CIDK dashboard (illustrative data)" width="1800" height="880" /><span class="demo-tag">Illustrative data</span></figure>
+          {cvid("dashboard", "CIDK dashboard recording, sample data", "cidk-dash")}
         </div>
       </section>
       <section class="section cidk-mods">
@@ -1262,7 +1272,7 @@ cidk = f"""      <section class="pagehero gridbg cidk-hero">
       <section class="section bg-pale">
         <div class="wrap">
           {secthead("WHERE THE WORK IS", "Every opportunity on one map", "Every opportunity pinned to its place of performance, coloured by stage, with the team on it. Pins pulse when a deadline is close.")}
-          <figure class="cm-img wide reveal"><img src="/assets/cidk/map.jpg" alt="CIDK map of opportunities (illustrative data)" loading="lazy" /></figure>
+          {cvid("map", "CIDK map of the work recording, sample data", "cm-img", " wide reveal")}
         </div>
       </section>
 {cta("Want CIDK running for your business?", "Onboarding is free for every Vorio client, and it starts with the free company analysis.")}"""
