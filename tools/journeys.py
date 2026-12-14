@@ -70,7 +70,7 @@ JOURNEYS = {
             ("See more of the market", "Most firms only see the bids that land in their inbox. We qualify the whole market for your codes and give you a bid or no-bid call on each.",
              ["opportunity-intelligence", ("Free CIDK onboarding", "/free-analysis")]),
             ("Win more of what you bid", "A proposal team on call: capture, writing, pricing and reviews, without hiring. Up to 30 proposals a month.",
-             ["proposal-management", "bid-proposal-development", ("Team pack: $8K/mo for 30", "/pricing")]),
+             ["proposal-management", "bid-proposal-development", ("Team pack: 30 submissions a month", "/pricing")]),
             ("Get on contract vehicles", "A GSA Schedule or 8(a) status opens buying routes that skip the open competition. CMMC keeps defense work open to you.",
              ["gsa-schedule", "8a-business-development", "cmmc-readiness"]),
             ("Team up", "Primes need capable subs in every state. Our 500+ network connects you to work you would not see alone.",

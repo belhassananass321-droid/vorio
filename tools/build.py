@@ -48,8 +48,9 @@ SPOTLIGHT = dict(name="McCray Group Ventures", url="https://mccraygroupventures.
 CEO_NAME = "Elijah Stolarski"
 CEO_NAVY = "Aviation Boatswain’s Mate (Fuels), U.S. Navy, 2017–2020"
 # Service prices approved by Boss on 2026-12-08: slug -> (price, unit, note)
-# Boss (2026-12-11): only the three monthly packs show a price. Every other service is quoted on a call.
+# Boss (2026-12-11): only packs priced; Boss (2026-12-14): no prices at all. PRICES is kept for internal reference only.
 SHOW_SERVICE_PRICES = False
+SHOW_PRICES = False   # Boss 2026-12-14: no prices anywhere on the site, packs included. Every engagement is quoted after a call.
 SHOW_BUNDLES = False
 PACK_SVCS = {"bid-proposal-development", "proposal-management"}   # these ARE the monthly packs
 def svc_price(slug):
@@ -57,12 +58,12 @@ def svc_price(slug):
     if SHOW_SERVICE_PRICES:
         return PRICES[slug]
     if slug in PACK_SVCS:
-        return ("From $2,500", "/ month", "Monthly packs of 10, 30 or 60 submissions.")
+        return ("Custom quote", "", "Part of our monthly proposal packs of 10, 30 or 60 submissions, quoted after a free call.")
     return ("Custom quote", "", "Priced to your business after a free 20-minute call.")
 PRICES = {
     "sam-registration": ("$495", "one-time", "Includes your SBA DSBS profile. Renewals $295, free on any monthly pack."),
     "naics-dsbs": ("$295", "one-time", "Free with SAM registration."),
-    "certifications": ("Free", "path review", "Part of the free company analysis. Each application is priced on its own page."),
+    "certifications": ("Free", "path review", "Part of the free company analysis. Each application is quoted after a free call."),
     "vosb-sdvosb": ("$695", "one-time", "SBA charges no fee for VetCert."),
     "wosb-edwosb": ("$695", "one-time", "SBA charges no fee for WOSB or EDWOSB."),
     "hubzone": ("$895", "one-time", "SBA charges no fee for HUBZone."),
@@ -97,7 +98,7 @@ e = html.escape
 def br(s):
     return e(s).replace("\n", "<br />")
 
-NAV = [("/services/", "Services"), ("/pricing", "Pricing"), ("/partners", "Partners"), ("/about", "About"), ("/contact", "Contact")]
+NAV = [("/services/", "Services"), ("/pricing", "Proposal packs"), ("/partners", "Partners"), ("/about", "About"), ("/contact", "Contact")]
 
 def head(title, desc, path, ld=None):
     canon = SITE + (path if path != "/index" else "/").replace("/index", "/")
@@ -140,7 +141,7 @@ def mega():
         cols += f'<div class="mega-col"><p class="eyebrow">{e(j["label"])}</p><ol>{li}</ol><a class="mega-go" href="{j["path"]}">See the full roadmap →</a></div>'
     cols += ('<div class="mega-col mega-shop"><p class="eyebrow">The one shop</p><ul>'
              f'<li><a href="/services/">All {len(SERVICES)} services</a></li><li><a href="/free-analysis">Free company analysis</a></li>'
-             '<li><a href="/pricing">Proposal packs and pricing</a></li><li><a href="/partners">Partner network</a></li><li><a href="/cidk">CIDK software</a></li><li><a href="/readiness">Readiness Score quiz</a></li><li><a href="/free-tools">Free tools</a></li></ul></div>')
+             '<li><a href="/pricing">Monthly proposal packs</a></li><li><a href="/partners">Partner network</a></li><li><a href="/cidk">CIDK software</a></li><li><a href="/readiness">Readiness Score quiz</a></li><li><a href="/free-tools">Free tools</a></li></ul></div>')
     return f'<div class="mega"><div class="mega-in">{cols}</div></div>'
 
 def nav(active):
@@ -178,7 +179,7 @@ def footer():
             <p class="ft-line">GovCon advisory and proposal teams for small federal contractors. Veteran-led.</p>
           </div>
           <div><p class="eyebrow">Services</p><a href="/services/sam-registration">SAM registration</a><a href="/services/certifications">Certifications</a><a href="/services/gsa-schedule">GSA Schedule</a><a href="/pricing">Proposal packs</a><a href="/services/">All services</a></div>
-          <div><p class="eyebrow">Firm</p><a href="/about">About</a><a href="/partners">Partners</a><a href="/pricing">Pricing</a><a href="/cidk">CIDK software</a></div>
+          <div><p class="eyebrow">Firm</p><a href="/about">About</a><a href="/partners">Partners</a><a href="/pricing">Proposal packs</a><a href="/cidk">CIDK software</a></div>
           <div><p class="eyebrow">Start free</p><a href="/free-analysis">Free company analysis</a><a href="/readiness">Readiness Score</a><a href="/free-tools">Free tools</a><a href="/bid-checklist">Bid checklist</a></div>
           <div><p class="eyebrow">Contact</p><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{BOOK_URL}">{BOOK}</a><a href="tel:{PHONE_TEL}">{PHONE}</a>{li}<span>{e(ADDRESS)}</span></div>
         </div>
@@ -250,7 +251,7 @@ def faq_ld(items):
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
 
 HELP = [("call", "A 20-minute consultation"), ("analysis", "Free company analysis"), ("starter", "Starter pack"),
-        ("team", "Team pack ($6,000 pilot)"), ("premium", "Premium pack"), ("partner", "Partnership"),
+        ("team", "Team pack (pilot month)"), ("premium", "Premium pack"), ("partner", "Partnership"),
         ("registration", "SAM registration"), ("certification", "Certifications"), ("gsa", "GSA Schedule"),
         ("cmmc", "CMMC readiness"), ("sbir", "SBIR / STTR"), ("contract", "Contract management"),
         ("other", "Something else")]
@@ -302,9 +303,9 @@ PACK_ROWS = [
      ["Bid sourcing matched to your NAICS codes", "Bid/no-bid call with you on every opportunity", "Compliance matrix for every bid", "Writing, pricing and submission prep", "Monthly pipeline review and report", "Free SAM renewal and CIDK onboarding"],
      False, "starter", "Talk about Starter"),
     ("TEAM", "$8,000", "30 submissions a month", "Firms that want real volume",
-     "The core retainer. A named proposal lead and three times the volume. Your first month runs as a $6,000 pilot.",
+     "The core retainer. A named proposal lead and three times the volume. You can start with a pilot month.",
      ["Everything in Starter", "A named proposal lead", "Pricing built from real supplier quotes", "RFQs, RFPs and sources sought responses", "Weekly pipeline review", "Debrief requests after every award decision"],
-     True, "team", "Start the $6,000 pilot"),
+     True, "team", "Ask about the pilot month"),
     ("PREMIUM", "$14,000", None, "Firms chasing larger, complex contracts",
      "High volume plus the bigger pursuits: multi-volume proposals, IDIQs and teaming with primes.",
      ["Everything in Team", "A dedicated proposal manager", "Multi-volume, IDIQ and task order proposals", "Teaming and subcontractor coordination", "Capture planning for your top pursuits", "Priority turnaround"],
@@ -319,20 +320,22 @@ def packs_html(full=True):
         if count is None:
             count = PREMIUM_COUNT or "Volume agreed with you"
         tag = '<span class="tag">Most chosen</span>' if hot else ""
+        if not SHOW_PRICES:
+            price = None
         pr = (f'<p class="price">{price}</p><p class="per">per month</p>' if price
-              else '<p class="price sm">On request</p><p class="per">priced to your volume</p>')
+              else f'<p class="price">{e(count.split(" ")[0])}</p><p class="per">submissions a month · custom quote</p>')
         ul = ("<ul>" + "".join(f"<li>{e(f)}</li>" for f in feats) + "</ul>") if full else ""
         out.append(f'''<div class="pk{' feature' if hot else ''}"><p class="eyebrow"><span>{tier.title()}</span>{tag}</p>{pr}
-              <p class="count">{e(count)}</p><p class="desc">{e(desc)}</p><p class="best">Best for: {e(best)}</p>{ul}
+              {f'<p class="count">{e(count)}</p>' if SHOW_PRICES else ''}<p class="desc">{e(desc)}</p><p class="best">Best for: {e(best)}</p>{ul}
               <a class="tl{' blue' if hot else ''}" href="/contact?topic={topic}#form">{e(btn)} <i>→</i></a></div>''')
     return '<div class="px-packs reveal">' + "".join(out) + "</div>"
 
 # Full side-by-side comparison on /pricing. True = included, False = not included, text = detail.
 PACK_COMPARE = [
     ("The basics", None),
-    ("Monthly price", (STARTER_PRICE or "On request", "$8,000", "$14,000")),
     ("Submissions a month", ("10", "30", "60")),
-    ("First month", ("Full rate", "$6,000 pilot", "Full rate")),
+    ("Price", ("Custom quote", "Custom quote", "Custom quote")),
+    ("Pilot month", (False, True, False)),
     ("Contract term", ("Month to month", "Month to month", "Month to month")),
     ("Finding the right bids", None),
     ("Bid sourcing matched to your NAICS codes", (True, True, True)),
@@ -672,7 +675,7 @@ home = f"""      <section class="px-hero">
       </section>
       <section class="section">
         <div class="wrap">
-          {secthead("Proposal packs", "Proposal pack pricing", "One team finds the bids, writes the proposals, prices them with real supplier quotes and gets them submitted. You approve and sign every one.")}
+          {secthead("Proposal packs", "Monthly proposal packs", "One team finds the bids, writes the proposals, prices them with real supplier quotes and gets them submitted. You approve and sign every one.")}
           {packs_html(full=False)}
           <p style="margin-top:40px"><a class="tl" href="/pricing">Compare the packs <i>→</i></a></p>
         </div>
@@ -720,7 +723,7 @@ home = f"""      <section class="px-hero">
       </section>
 """
 pages.append(write("/index", "Federal Proposal Team for Small Businesses | Vorio Advisory",
-                   "Vorio is the outsourced proposal team for small federal contractors: bids found, priced with real supplier quotes and submitted. Monthly packs from $2,500. Free company analysis.",
+                   "Vorio is the outsourced proposal team for small federal contractors: bids found, priced with real supplier quotes and submitted. Monthly proposal packs, quoted after a free call. Free company analysis.",
                    home, "/", [ORG_LD, faq_ld(HOME_FAQ)]))
 
 # ---------------------------------------------------------------- PRICING
@@ -742,7 +745,8 @@ def pricelist_html():
 
 PRICING_FAQ = [
     ("What counts as a submission?", "One complete response to one solicitation, prepared to the bid’s instructions and handed to you for approval and signature."),
-    ("What happens in the $6,000 pilot month?", "You get the Team pack at a lower first-month price, so you can see the work before committing to the full monthly rate."),
+    ("How much does a pack cost?", "Every engagement is quoted for your business after a free 20-minute call, based on your volume and the kind of bids you go after. You get the quote in writing before any work starts."),
+    ("What is the pilot month?", "The Team pack can start with a pilot month, so you can see the work before committing to a full monthly plan."),
     ("Who approves pricing and submits?", "You do. We build the pricing from real supplier quotes; your authorized team approves, signs and submits."),
     ("Is registration or certification work included?", "Every pack includes free SAM renewal, opportunity intelligence and CIDK onboarding. Other services are quoted separately after a free call, based on what your business needs."),
     ("Can I change packs or cancel?", "Yes. Every pack is month to month. Move up or down a pack, or cancel, with notice before your next month starts."),
@@ -758,13 +762,13 @@ other = [("SAM registration and renewals", "Registration itself is free on SAM.g
          ("GSA Multiple Award Schedule", "Readiness review, offer package and planning for life after award.", "/services/gsa-schedule")]
 pricing = f"""      <section class="pagehero">
         <div class="wrap">
-          <p class="crumb"><a href="/">Home</a> / Pricing</p>
-          {secthead("Pricing", "Proposal packs and\nservice pricing", "Three monthly proposal packs, priced in the open. Every other service is quoted for your business after a free call.", "h1")}
+          <p class="crumb"><a href="/">Home</a> / Proposal packs</p>
+          {secthead("Proposal packs", "Monthly proposal packs", "Three monthly proposal packs. Every engagement is quoted for your business after a free 20-minute call, in writing, before any work starts.", "h1")}
         </div>
       </section>
       <section class="section" style="padding-top:0">
         <div class="wrap">
-          {secthead("Proposal packs", "Monthly proposal packs")}
+          {secthead("The packs", "Three packs, one standard of work")}
           {packs_html()}
           <p class="fine">Every pack includes free SAM renewal, opportunity intelligence and CIDK onboarding. Month to month.</p>
         </div>
@@ -801,13 +805,13 @@ pricing = f"""      <section class="pagehero">
       </section>
       <section class="section" style="padding-top:0">
         <div class="wrap">
-          {secthead("Questions", "Pricing questions")}
+          {secthead("Questions", "Questions about packs and quotes")}
           {faq_html(PRICING_FAQ)}
         </div>
       </section>
 {cta("Not sure which pack fits?", "Start with the free company analysis. It shows how many bids you could be going after each month.")}"""
-pages.append(write("/pricing", "Federal Proposal Writing Prices: Monthly Packs | Vorio Advisory",
-                   "Vorio proposal packs: Starter $2,500 a month for 10 submissions, Team $8,000 for 30, Premium $14,000 for 60. Other GovCon services are quoted after a free call.",
+pages.append(write("/pricing", "Federal Proposal Writing Packs for Small Businesses | Vorio Advisory",
+                   "Vorio proposal packs: Starter for 10 submissions a month, Team for 30, Premium for 60. Every engagement is quoted after a free 20-minute call.",
                    pricing, "/pricing", [faq_ld(PRICING_FAQ)]))
 
 # ---------------------------------------------------------------- PARTNERS
@@ -891,7 +895,7 @@ about = f"""      <section class="pagehero gridbg">
       <section class="section bg-ivory">
         <div class="wrap split">
           <div><p class="eyebrow">VORIO / NORTH</p><p style="font-size:28px;font-weight:500;line-height:1.35;margin-top:16px">The name comes from βόρειος, the north. We find your direction, then we follow it with you.</p></div>
-          <div><p class="eyebrow">HOW WE CHARGE</p><p style="font-size:28px;font-weight:500;line-height:1.35;margin-top:16px">Prices in the open, on the page.</p><p class="muted" style="margin-top:12px">Our packs are priced in the open and our partnerships are built on your growth, not on hours billed.</p></div>
+          <div><p class="eyebrow">HOW WE CHARGE</p><p style="font-size:28px;font-weight:500;line-height:1.35;margin-top:16px">Quoted in writing, before any work starts.</p><p class="muted" style="margin-top:12px">Every engagement is quoted for your business after a free call. Our partnerships are built on your growth, not on hours billed.</p></div>
         </div>
       </section>
 {spotlight_html()}{CEO_HTML}{team_html()}
