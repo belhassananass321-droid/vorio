@@ -542,8 +542,8 @@ a.card:hover h3{color:var(--blue)}
 .facts b{display:block;font-size:clamp(36px,3.6vw,52px);font-family:var(--display);font-weight:600;letter-spacing:-.04em;line-height:1}
 .facts span{display:block;margin-top:12px;font-size:14px;color:var(--slate);max-width:220px}
 @media (max-width:860px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(3){padding-left:0}.facts div:nth-child(n/**/+3){border-top:1px solid var(--rule)}}
-.agencies{display:flex;flex-wrap:wrap;gap:14px 44px;align-items:baseline;padding:34px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.agencies span:not(.eyebrow){font-family:var(--display);font-size:clamp(17px,1.6vw,21px);font-weight:600;letter-spacing:-.02em;color:var(--ink-2)}
+.agencies{display:flex;flex-wrap:wrap;gap:14px clamp(20px,2.6vw,40px);align-items:baseline;justify-content:space-between;padding:34px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.agencies span:not(.eyebrow):not(.kicker){font-family:var(--display);font-size:clamp(17px,1.6vw,21px);font-weight:600;letter-spacing:-.02em;color:var(--ink-2)}
 .px-case{display:grid;grid-template-columns:3fr 9fr;gap:var(--gut)}
 .case-logo{width:180px;height:auto;background:#fff;padding:12px 14px;border:1px solid var(--rule)}
 .px-case .big{font-family:var(--display);font-weight:500;font-size:clamp(22px,2vw,28px);line-height:1.38;letter-spacing:-.02em;max-width:820px;color:var(--ink-2)}
@@ -804,7 +804,7 @@ a.card:hover h3{color:var(--blue)}
 .pagehero .kicker{color:var(--slate)}
 .dark .kicker,.px-close .kicker{color:#AEB7C4}
 .split .kicker,.faq-wrap .kicker{margin-bottom:16px}
-.agencies .kicker{margin:0 8px 0 0;color:var(--slate);font-size:15px}
+.agencies .kicker{margin:0;white-space:nowrap;font-weight:500;letter-spacing:0;color:var(--slate);font-size:15px}
 .px-case .kicker{margin:18px 0 0!important;font-size:14px;color:var(--slate)}
 .rm-body .kicker{margin:0;font-size:14px;color:var(--blue)}
 .px-tabs{display:grid;grid-template-columns:5fr 7fr;gap:var(--gut);border-top:1px solid var(--ink)}
@@ -925,3 +925,5 @@ h1,h2,h3{text-wrap:balance}
 .vbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .vbtn::before{content:"";width:12px;height:14px;border-left:4px solid #fff;border-right:4px solid #fff;box-sizing:border-box}
 .vbtn.paused::before{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff;border-right:0;margin-left:3px}
+
+@media (max-width:720px){.agencies{justify-content:flex-start}.agencies .kicker{flex-basis:100%}}

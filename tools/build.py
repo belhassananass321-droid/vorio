@@ -660,7 +660,7 @@ home = f"""      <section class="px-hero">
         </div>
       </section>
       <section class="section tight">
-        <div class="wrap"><div class="agencies reveal"><span class="kicker">McCray Group Ventures has won work with</span>{agencies}</div></div>
+        <div class="wrap"><div class="agencies reveal"><span class="kicker">Awarding agencies</span>{agencies}</div></div>
       </section>
       <section class="section" style="padding-top:clamp(40px,5vw,72px)">
         <div class="wrap">
