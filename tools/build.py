@@ -659,9 +659,6 @@ home = f"""      <section class="px-hero">
           </div>
         </div>
       </section>
-      <section class="section tight">
-        <div class="wrap"><div class="agencies reveal"><span class="kicker">Awarding agencies</span>{agencies}</div></div>
-      </section>
       <section class="section" style="padding-top:clamp(40px,5vw,72px)">
         <div class="wrap">
           {secthead("Client story", "How McCray Group Ventures\nwon its first federal work")}
