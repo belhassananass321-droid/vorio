@@ -20,6 +20,8 @@ document.querySelectorAll('[data-year]').forEach(el=>el.textContent=new Date().g
 const topic=new URLSearchParams(location.search).get('topic');
 if(topic){document.querySelectorAll('select[name="help_with"] option').forEach(o=>{if(o.dataset.topic===topic)o.selected=true;});}
 
+const loadedAt=Date.now();
+document.querySelectorAll('[data-print]').forEach(b=>b.addEventListener('click',()=>window.print()));
 // Every form posts to FormSubmit, which emails elijah@vorioadvisory.com.
 document.querySelectorAll('form.js-send').forEach(form=>{
   form.addEventListener('submit',async e=>{
@@ -27,6 +29,13 @@ document.querySelectorAll('form.js-send').forEach(form=>{
     const note=form.querySelector('.form-status');
     const btn=form.querySelector('button[type="submit"]');
     const show=(msg,err)=>{if(note){note.textContent=msg;note.hidden=false;note.classList.toggle('err',!!err);}};
+    // Spam guards: a hidden honeypot, a minimum fill time, and at most 5 sends an hour from one browser.
+    const hp=form.querySelector('input[name="_honey"]');
+    if(hp&&hp.value){show(form.dataset.ok||'Received.');form.reset();return;}
+    if(Date.now()-loadedAt<3000){show('Please take a moment to check your details, then send again.',true);return;}
+    let log=[];try{log=JSON.parse(localStorage.getItem('vorio_sends')||'[]').filter(t=>Date.now()-t<3600000)}catch(_){}
+    if(log.length>=5){show('You have sent several messages already. Please email elijah@vorioadvisory.com or book a call.',true);return;}
+    try{log.push(Date.now());localStorage.setItem('vorio_sends',JSON.stringify(log))}catch(_){}
     if(btn)btn.disabled=true;
     let res,data={};
     try{

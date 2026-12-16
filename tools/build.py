@@ -15,7 +15,15 @@ SITE = "https://vorioadvisory.com"
 
 # ---------------------------------------------------------------- SETTINGS
 EMAIL = "elijah@vorioadvisory.com"
-FORM_ACTION = f"https://formsubmit.co/{EMAIL}"
+# Security (Boss 2026-12-16). After FormSubmit is activated, set FORM_ID to the random alias FormSubmit emails you,
+# so the inbox address is no longer in the page source.
+FORM_ID = ""
+FORM_ACTION = f"https://formsubmit.co/{FORM_ID or EMAIL}"
+# Content Security Policy: only this site's own files run; forms may only post to FormSubmit.
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+       "font-src 'self'; media-src 'self'; connect-src 'self' https://formsubmit.co; "
+       "form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-src 'none'; "
+       "upgrade-insecure-requests")
 BOOK_URL = "https://calendar.app.google/obF8P7ZgFBAwsZR89"   # Google Calendar booking page
 LINKEDIN_URL = "https://www.linkedin.com/in/elijahstolarski"   # Elijah's LinkedIn (no company page yet)
 LINKEDIN_LABEL = "Elijah Stolarski on LinkedIn"
@@ -109,6 +117,8 @@ def head(title, desc, path, ld=None):
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="{CSP}" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{e(title)}</title>
     <meta name="description" content="{e(desc)}" />
@@ -124,9 +134,8 @@ def head(title, desc, path, ld=None):
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0B1D36" />{ldj}
     <link rel="icon" href="/assets/v-mark.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Manrope:wght@500&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/site.css" />
   </head>
   <body>
@@ -169,7 +178,7 @@ def nav(active):
 """
 
 def footer():
-    li = f'<a href="{LINKEDIN_URL}" target="_blank" rel="noopener">LinkedIn</a>' if LINKEDIN_URL else ""
+    li = f'<a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">LinkedIn</a>' if LINKEDIN_URL else ""
     return f"""    </main>
     <footer class="px-ft">
       <div class="wrap">
@@ -202,7 +211,7 @@ def write(path, title, desc, body, active=None, ld=None):
     body = re.sub(r'<p class="eyebrow"( style="[^"]*")?>([^<]*)</p>', lambda m: f'<p class="kicker"{m.group(1) or ""}>{label_case(m.group(2))}</p>', body)
     out = head(title, desc, path, ld) + nav(active) + body + footer()
     if BOOK_URL.startswith("http"):
-        out = out.replace(f'href="{BOOK_URL}"', f'href="{BOOK_URL}" target="_blank" rel="noopener"')
+        out = out.replace(f'href="{BOOK_URL}"', f'href="{BOOK_URL}" target="_blank" rel="noopener noreferrer"')
     fp = os.path.join(ROOT, (path.strip("/") or "index") + ".html")
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     with open(fp, "w") as f:
@@ -260,19 +269,20 @@ def form(title, subject, fields, button, ok, select=True, message=False, form_id
     rows = []
     for pair in fields:
         cells = "".join(
-            f'<label class="field"><span>{e(lbl)}</span><input name="{n}" type="{t}"' + (" required" if req else "") +
+            f'<label class="field"><span>{e(lbl)}</span><input name="{n}" type="{t}" maxlength="{254 if t == "email" else 120}"' + (" required" if req else "") +
             (f' autocomplete="{ac}"' if ac else "") + " /></label>" for (lbl, n, t, req, ac) in pair)
         rows.append(f'<div class="form-row">{cells}</div>' if len(pair) > 1 else cells)
     sel = ""
     if select:
         opts = "".join(f'<option value="{e(t)}" data-topic="{k}">{e(t)}</option>' for k, t in HELP)
         sel = f'<label class="field"><span>What can we help with?</span><select name="help_with">{opts}</select></label>'
-    msg = '<label class="field"><span>Message (optional)</span><textarea name="message"></textarea></label>' if message else ""
+    msg = '<label class="field"><span>Message (optional)</span><textarea name="message" maxlength="3000"></textarea></label>' if message else ""
     return f"""<form class="form js-send" id="{form_id}" method="post" action="{FORM_ACTION}" data-ok="{e(ok)}">
             <h2>{e(title)}</h2>
             <input type="hidden" name="_subject" value="{e(subject)}" />
             <input type="hidden" name="_template" value="table" />
             <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="_blacklist" value="viagra, casino, crypto giveaway, seo services, backlinks, bitcoin" />
             <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
             {''.join(rows)}{sel}{msg}
             <button class="btn btn-primary btn-block" type="submit">{e(button)}&nbsp;→</button>
@@ -417,7 +427,7 @@ def spotlight_html():
               {role}{q}
               <p class="sp-line">More than $5.6 million in contract value across 35+ contracts, with work for seven agencies.</p>
               <div class="sp-ag">{ag}</div>
-              <a class="link" href="{sp["url"]}" target="_blank" rel="noopener">Visit {e(sp["name"])} →</a>
+              <a class="link" href="{sp["url"]}" target="_blank" rel="noopener noreferrer">Visit {e(sp["name"])} →</a>
             </div>
             <div class="sp-stats">{stats}</div>
           </div>
@@ -585,7 +595,7 @@ CEO_HTML = f"""      <section class="section bg-ivory" id="ceo">
               <p>{e('Sincerely,')}</p>
             </div>
             <p class="sig">{ceo_sig}</p>
-            {f'<p style="margin-top:14px"><a class="link" href="{LINKEDIN_URL}" target="_blank" rel="noopener">Connect with Elijah on LinkedIn →</a></p>' if LINKEDIN_URL else ""}
+            {f'<p style="margin-top:14px"><a class="link" href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">Connect with Elijah on LinkedIn →</a></p>' if LINKEDIN_URL else ""}
           </div>
         </div>
       </section>
@@ -663,7 +673,7 @@ home = f"""      <section class="px-hero">
         <div class="wrap">
           {secthead("Client story", "How McCray Group Ventures\nwon its first federal work")}
           <div class="px-case">
-            <div class="reveal"><a href="{sp["url"]}" target="_blank" rel="noopener"><img class="case-logo" src="/assets/mccray-logo.png" alt="{e(sp["name"])}" width="200" height="80" /></a><p class="eyebrow" style="margin-top:18px">SDVOSB · {e(sp["where"])}</p></div>
+            <div class="reveal"><a href="{sp["url"]}" target="_blank" rel="noopener noreferrer"><img class="case-logo" src="/assets/mccray-logo.png" alt="{e(sp["name"])}" width="200" height="80" /></a><p class="eyebrow" style="margin-top:18px">SDVOSB · {e(sp["where"])}</p></div>
             <div>
               <p class="big reveal">{e(sp["name"])} came to Vorio with a strong team and no federal pipeline. We ran everything for them, from building that first pipeline to their first win. Since then, the work has kept coming.</p>
               <div class="case-nums reveal">{case_nums}</div>
@@ -708,7 +718,7 @@ home = f"""      <section class="px-hero">
               <div class="letter"><p>{e('As I transitioned into the government contracting industry, I began to recognize a challenge that many businesses face. Some of the most capable companies have the expertise and resources to perform government contracts but lack the time or dedicated personnel to pursue them effectively.')}</p>
               <p>{e('That is why I founded Vorio Advisory.')}</p></div>
               <p class="sig">{e(CEO_NAME)}</p><p class="eyebrow">Founder &amp; CEO</p>
-              <p style="margin-top:30px;display:flex;gap:36px;flex-wrap:wrap"><a class="tl" href="/about#ceo">Read the full letter <i>→</i></a><a class="tl" href="{LINKEDIN_URL}" target="_blank" rel="noopener">Connect on LinkedIn <i>→</i></a></p></div>
+              <p style="margin-top:30px;display:flex;gap:36px;flex-wrap:wrap"><a class="tl" href="/about#ceo">Read the full letter <i>→</i></a><a class="tl" href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn <i>→</i></a></p></div>
           </div>
         </div>
       </section>
@@ -924,7 +934,7 @@ pages.append(write("/about", "About Vorio Advisory | Business Development Partne
                    about, "/about", [ORG_LD]))
 
 # ---------------------------------------------------------------- CONTACT
-li = f'<div><p class="eyebrow">LINKEDIN</p><p style="font-size:18px;font-weight:500;margin-top:4px"><a class="link" style="font-size:18px" href="{LINKEDIN_URL}" target="_blank" rel="noopener">{e(LINKEDIN_LABEL)}</a></p></div>' if LINKEDIN_URL else ""
+li = f'<div><p class="eyebrow">LINKEDIN</p><p style="font-size:18px;font-weight:500;margin-top:4px"><a class="link" style="font-size:18px" href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">{e(LINKEDIN_LABEL)}</a></p></div>' if LINKEDIN_URL else ""
 contact = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Contact</p>
@@ -1224,7 +1234,7 @@ bidcheck = f"""      <section class="pagehero gridbg">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / <a href="/free-tools">Free tools</a> / Bid / no-bid checklist</p>
           {secthead("FREE CHECKLIST", "Bid or no bid?\n15 questions first.", "The questions Vorio asks before writing a word. Tick them on screen or print the page. Twelve or more ticks: bid. Fewer than nine: think hard.", "h1").replace('<h1>', '<h1 class="page-title">')}
-          <div class="actions"><button type="button" class="btn btn-primary" onclick="window.print()">Print or save as PDF&nbsp;→</button><a class="btn btn-outline" href="/services/opportunity-intelligence">Have us qualify bids for you</a></div>
+          <div class="actions"><button type="button" class="btn btn-primary" data-print>Print or save as PDF&nbsp;→</button><a class="btn btn-outline" href="/services/opportunity-intelligence">Have us qualify bids for you</a></div>
         </div>
       </section>
       <section class="section">

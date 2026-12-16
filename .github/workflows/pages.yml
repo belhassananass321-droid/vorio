@@ -31,7 +31,7 @@ jobs:
         run: |
           mkdir -p _site
           cp *.html .nojekyll CNAME robots.txt sitemap.xml _site/
-          cp -r assets services _site/
+          cp -r assets services .well-known _site/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
