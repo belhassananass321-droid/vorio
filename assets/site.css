@@ -1075,3 +1075,18 @@ h1,h2,h3{text-wrap:balance}
 .legal-body ul{padding-left:22px;margin:0 0 12px}
 @media (max-width:640px){.legal-toc ol{columns:1}}
 @media (pointer:coarse){.ft-legal a{min-height:44px;display:inline-flex;align-items:center}.legal-toc a{display:inline-block;padding:8px 0}}
+/* Form sent confirmation (Boss 2026-12-19) */
+.btn.sending{opacity:.85;cursor:progress}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;margin-right:10px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.form-done{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:48px 28px;background:#fff;color:var(--ink);outline:none;animation:fdIn 360ms cubic-bezier(.23,1,.32,1) both}
+.form-done svg{width:64px;height:64px;margin-bottom:8px}
+.form-done circle{fill:none;stroke:#1E6BFF;stroke-width:2.5;stroke-dasharray:151;stroke-dashoffset:151;animation:fdDraw 600ms cubic-bezier(.23,1,.32,1) forwards}
+.form-done path{fill:none;stroke:#1E6BFF;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36;animation:fdDraw 360ms 420ms cubic-bezier(.23,1,.32,1) forwards}
+.form-done h2{font-size:clamp(26px,3vw,34px);margin:0}
+.form-done p{margin:0;max-width:36ch;color:var(--ink-2);font-size:16px}
+.form-done .fd-sub{font-size:14px;color:var(--slate)}
+.form-done a{color:inherit;text-decoration:underline}
+@keyframes fdDraw{to{stroke-dashoffset:0}}
+@keyframes fdIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.form-done,.spin{animation:none}.form-done circle,.form-done path{animation:none;stroke-dashoffset:0}}
