@@ -551,7 +551,7 @@ CIDK_TEASER = f"""      <section class="section cidk-teaser">
             <div>
               <p class="eyebrow">INCLUDED FREE · CIDK</p>
               <h2>Your whole pipeline,<br />in one workspace.</h2>
-              <p class="lede">Every Vorio client gets free onboarding onto CIDK, our partner software. Notices screened, subs sourced, bids priced and contracts run, from notice to closeout. You see everything we do, live.</p>
+              <p class="lede">Every Vorio client gets free onboarding onto CIDK, our partner software. Notices screened, bids priced and contracts run, from notice to closeout. You see everything we do, live.</p>
               <div class="actions"><a class="btn btn-primary" href="/cidk">Take the CIDK tour&nbsp;→</a><a class="btn btn-outline" href="/free-analysis">Get onboarded free</a></div>
             </div>
             {cvid("dashboard", "CIDK dashboard recording, sample data", "ct-shot")}
@@ -707,7 +707,7 @@ home = f"""      <section class="px-hero">
           {secthead("Also included", "CIDK software and the partner network")}
           <div class="px-duo">
             <div>{cvid("dashboard", "CIDK dashboard recording, sample data", "px-shot")}
-              <h3>CIDK pipeline software, free for clients</h3><p>Notices screened, subs sourced, bids priced and contracts run, in one workspace. You see everything we do, live.</p>
+              <h3>CIDK pipeline software, free for clients</h3><p>Notices screened, bids priced and contracts run, in one workspace. You see everything we do, live.</p>
               <a class="tl" href="/cidk">Take the CIDK tour <i>→</i></a></div>
             <div><h3>Sub work in your state, through 500+ primes and partners</h3><p>Partners get introductions to primes that need what they do, as a network member, teaming partner or strategic partner. Terms are agreed with each partner.</p>
               <a class="tl" href="/partners">See partner options <i>→</i></a></div>
@@ -1254,8 +1254,6 @@ pages.append(write("/bid-checklist", "Bid / No-Bid Checklist for Federal Contrac
 CIDK_MODS = [
     ("capture", "CAPTURE", "Notice screening", "New SAM.gov notices are pulled on a schedule and screened as they land: the five Ws, the set-aside, the evaluation method, and a bid or no-bid with a fit score and the reasons.",
      ["Amendments re-read when a document changes the analysis", "PIEE solicitations and brand-name restrictions flagged", "Your standing instructions tune the screening"]),
-    ("sourcing", "SOURCING", "Subcontractor sourcing", "The scope of work drives a search around the place of performance. RFQs go out from your mailbox, follow-ups fire on a cadence, and quotes are read into a side-by-side comparison.",
-     ["Outreach sends from the right mailbox", "Replies sorted: interested, declined, needs info, quote", "Government addresses blocked before anything sends"]),
     ("proposals", "PROPOSALS", "Quotes and bids", "Every quote sits beside the others with its lead time and validity. Set the bid, see the margin, mark it submitted and record the outcome.",
      ["Submission value, decision date and turnaround on every bid", "A win converts into a contract with its subs attached", "Win rate by client without a spreadsheet"]),
     ("operations", "OPERATIONS", "Contracts after award", "Contracts, task orders, option years, funded against invoiced, a twelve-month cash-flow projection, deliverables, past performance and closeout.",
@@ -1274,7 +1272,7 @@ for i, (img, tag, h, d, pts) in enumerate(CIDK_MODS):
 cidk = f"""      <section class="pagehero gridbg cidk-hero">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / CIDK</p>
-          {secthead("CIDK · CENTRALIZED INTEGRATED DATA KNOWLEDGE", "Pipeline software,\nfree for Vorio clients", "CIDK pulls the notices from SAM.gov, screens the ones that fit you, finds and emails the subcontractors, tracks the bid and runs the contract after the award. Every Vorio client is onboarded free.", "h1").replace('<h1>', '<h1 class="page-title">')}
+          {secthead("CIDK · CENTRALIZED INTEGRATED DATA KNOWLEDGE", "Pipeline software,\nfree for Vorio clients", "CIDK pulls the notices from SAM.gov, screens the ones that fit you, tracks the bid and runs the contract after the award. Every Vorio client is onboarded free.", "h1").replace('<h1>', '<h1 class="page-title">')}
           <div class="actions"><a class="btn btn-primary" href="/free-analysis">Get free CIDK onboarding&nbsp;→</a><a class="btn btn-outline-light" href="{BOOK_URL}">{BOOK}</a></div>
           {cvid("dashboard", "CIDK dashboard recording, sample data", "cidk-dash")}
         </div>
@@ -1290,7 +1288,7 @@ cidk = f"""      <section class="pagehero gridbg cidk-hero">
       </section>
 {cta("Want CIDK running for your business?", "Onboarding is free for every Vorio client, and it starts with the free company analysis.")}"""
 pages.append(write("/cidk", "CIDK: Federal Pipeline Software, Free for Vorio Clients | Vorio Advisory",
-                   "CIDK screens SAM.gov notices, sources subcontractors, compares quotes and runs contracts after award. Free onboarding for every Vorio client.", cidk, "/services/"))
+                   "CIDK screens SAM.gov notices, compares quotes and runs contracts after award. Free onboarding for every Vorio client.", cidk, "/services/"))
 
 # ---------------------------------------------------------------- PRIVACY, 404
 LEGAL_CTX = dict(entity=LEGAL_ENTITY, address=e(ADDRESS), email=EMAIL, state=LEGAL_STATE, updated=LEGAL_UPDATED)
