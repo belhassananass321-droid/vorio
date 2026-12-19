@@ -1040,3 +1040,19 @@ h1,h2,h3{text-wrap:balance}
 .vbtn.paused::before{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff;border-right:0;margin-left:3px}
 
 @media (max-width:720px){.agencies{justify-content:flex-start}.agencies .kicker{flex-basis:100%}}
+
+/* Final pre-launch pass (2026-12-19) */
+@media (pointer:coarse){
+  .btn-outline,.btn-outline-light,.pagehero .btn-outline,.pagehero .btn-outline-light{min-height:44px}
+  .bidcheck label,.chk label{min-height:44px}
+}
+@media (max-width:720px){
+  .actions .btn-outline,.actions .btn-outline-light{align-self:flex-start;width:auto}
+}
+.tag{font-size:12px}
+.pk .per{margin-bottom:10px}
+.ceo-photos figcaption{font-size:12px}
+.cmp tr.grp th,.ctable thead th{font-size:12.5px}
+.promise-band p{font-size:12.5px}
+@media (pointer:coarse){.chip,.chip.x{min-height:44px;display:inline-flex;align-items:center}.px-ft a:not(.brand){min-height:44px}}
+@media (pointer:coarse){button[data-v]{min-height:44px}}
