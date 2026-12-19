@@ -42,7 +42,7 @@ PREMIUM_COUNT = "60 submissions a month"                       # e.g. "60 submis
 PROOF = [("500+", "primes and partners in the Vorio network", "")]
 # Team: (name, role, detail). Section is hidden while empty.
 TEAM = [  # positions, not names (Boss, 2026-12-08). (position, what they do, photo or "")
-    ("Founder & CEO", "Elijah Stolarski. Former U.S. Navy Aviation Boatswain’s Mate. Leads every client relationship.", "/assets/ceo-now.jpg"),
+    ("Founder & CEO", "Elijah Stolarski. Former U.S. Navy Aviation Boatswain’s Mate.", "/assets/ceo-now.jpg"),
     ("Proposal Managers", "Own each bid from compliance matrix to on-time submission.", ""),
     ("Capture & Bid Analysts", "Screen notices daily and make the bid or no-bid call with you.", ""),
     ("Pricing Analyst", "Builds every price from real supplier and subcontractor quotes.", ""),
