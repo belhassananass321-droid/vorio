@@ -36,7 +36,9 @@ document.querySelectorAll('form.js-send').forEach(form=>{
     let log=[];try{log=JSON.parse(localStorage.getItem('vorio_sends')||'[]').filter(t=>Date.now()-t<3600000)}catch(_){}
     if(log.length>=5){show('You have sent several messages already. Please email elijah@vorioadvisory.com or book a call.',true);return;}
     try{log.push(Date.now());localStorage.setItem('vorio_sends',JSON.stringify(log))}catch(_){}
-    if(btn)btn.disabled=true;
+    const label=btn?btn.innerHTML:'';
+    if(btn){btn.disabled=true;btn.classList.add('sending');btn.innerHTML='<span class="spin" aria-hidden="true"></span>Sending…';}
+    const slow=setTimeout(()=>show('Still sending. This can take up to a minute, please keep this page open.'),8000);
     let res,data={};
     try{
       res=await fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)});
@@ -48,12 +50,19 @@ document.querySelectorAll('form.js-send').forEach(form=>{
     }
     try{
       if(!res||!res.ok||String(data.success)==='false')throw new Error((data&&data.message)||'send failed');
-      show(form.dataset.ok||'Received. We will reply within one business day.');
-      form.reset();
+      clearTimeout(slow);form.reset();
+      // Replace the form with a clear confirmation.
+      const h=form.offsetHeight;const done=document.createElement('div');done.className='form-done';done.setAttribute('role','status');done.tabIndex=-1;
+      done.style.minHeight=Math.min(h,420)+'px';
+      done.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg><h2>Message sent</h2><p></p><p class="fd-sub">Need us sooner? Call <a href="tel:+15402422647">(540) 242-2647</a>.</p>';
+      done.querySelector('p').textContent=(form.dataset.ok||'We will reply within one business day.').replace(/^(Received|Done)\.\s*/,'');
+      form.replaceWith(done);done.focus({preventScroll:true});
+      const r=done.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight)done.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
+      return;
     }catch(err){
       console.warn('Form not sent:',err.message);
       show('Something went wrong and your message was not sent. Please email elijah@vorioadvisory.com.',true);
-    }finally{if(btn)btn.disabled=false;}
+    }finally{clearTimeout(slow);if(btn&&btn.isConnected){btn.disabled=false;btn.classList.remove('sending');btn.innerHTML=label;}}
   });
 });
 
