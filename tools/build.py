@@ -23,9 +23,10 @@ FORM_ACTION = f"https://formsubmit.co/{FORM_ID or EMAIL}"
 # Content Security Policy: only this site's own files run; forms may only post to FormSubmit.
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
        "font-src 'self'; media-src 'self'; connect-src 'self' https://formsubmit.co; "
-       "form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-src 'none'; "
+       "form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-src https://cal.com https://app.cal.com; "
        "upgrade-insecure-requests")
-BOOK_URL = "https://calendar.app.google/obF8P7ZgFBAwsZR89"   # Google Calendar booking page
+BOOK_URL = "/book"   # branded booking page with the Cal.com calendar (Boss 2026-12-21)
+CAL_BASE = "elijah-stolarski-0biyzd"   # Cal.com user; events 15min (intro) and 30min (Boss 2026-12-21)
 LINKEDIN_URL = "https://www.linkedin.com/in/elijahstolarski"   # Elijah's LinkedIn (no company page yet)
 LINKEDIN_LABEL = "Elijah Stolarski on LinkedIn"
 # Legal pages (Boss confirmed 2026-12-19: Vorio Advisory LLC, Virginia law)
@@ -72,7 +73,7 @@ def svc_price(slug):
         return PRICES[slug]
     if slug in PACK_SVCS:
         return ("Custom quote", "", "Part of our monthly proposal packs of 10, 30 or 60 submissions, quoted after a free call.")
-    return ("Custom quote", "", "Priced to your business after a free 20-minute call.")
+    return ("Custom quote", "", "Priced to your business after a free call.")
 PRICES = {
     "sam-registration": ("$495", "one-time", "Includes your SBA DSBS profile. Renewals $295, free on any monthly pack."),
     "naics-dsbs": ("$295", "one-time", "Free with SAM registration."),
@@ -215,6 +216,8 @@ def write(path, title, desc, body, active=None, ld=None):
         body = body.replace(k, k[:-1] + ' reveal"' if k.endswith('"') else k.replace('grid ', 'grid reveal '))
     body = re.sub(r'<p class="eyebrow"( style="[^"]*")?>([^<]*)</p>', lambda m: f'<p class="kicker"{m.group(1) or ""}>{label_case(m.group(2))}</p>', body)
     out = head(title, desc, path, ld) + nav(active) + body + footer()
+    if path == BOOK_URL:   # no "Book a call" bar on the booking page itself
+        out = out.replace(f'    <a class="m-bar" href="{BOOK_URL}">{BOOK} <i>→</i></a>\n', '')
     if BOOK_URL.startswith("http"):
         out = out.replace(f'href="{BOOK_URL}"', f'href="{BOOK_URL}" target="_blank" rel="noopener noreferrer"')
     fp = os.path.join(ROOT, (path.strip("/") or "index") + ".html")
@@ -264,7 +267,7 @@ def faq_ld(items):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
 
-HELP = [("call", "A 20-minute consultation"), ("analysis", "Free company analysis"), ("starter", "Starter pack"),
+HELP = [("call", "A free call with Elijah"), ("analysis", "Free company analysis"), ("starter", "Starter pack"),
         ("team", "Team pack (pilot month)"), ("premium", "Premium pack"), ("partner", "Partnership"),
         ("registration", "SAM registration"), ("certification", "Certifications"), ("gsa", "GSA Schedule"),
         ("cmmc", "CMMC readiness"), ("sbir", "SBIR / STTR"), ("contract", "Contract management"),
@@ -671,7 +674,7 @@ home = f"""      <section class="px-hero">
             <div><b>$5.6M+</b><span>in contract value won for our client McCray Group Ventures</span></div>
             <div><b data-count="500" data-post="+">500+</b><span>primes and partners in the Vorio network</span></div>
             <div><b data-count="{len(SERVICES)}">{len(SERVICES)}</b><span>GovCon services, one accountable team</span></div>
-            <div><b data-count="20" data-post=" min">20 min</b><span>with the founder. You leave with a plan, free.</span></div>
+            <div><b>Free</b><span>call with the founder. You leave with a plan.</span></div>
           </div>
         </div>
       </section>
@@ -737,8 +740,8 @@ home = f"""      <section class="px-hero">
       </section>
 {PROMISE_HTML}      <section class="section dark px-closing">
         <div class="wrap px-close has-form">
-          <div class="reveal"><p class="eyebrow">Next step</p><h2>Book a free<br />20-minute call</h2>
-            <p class="side-p">Twenty minutes with Elijah. Bring your NAICS codes and the work you want to win. You leave with a plan, whether or not we work together.</p>
+          <div class="reveal"><p class="eyebrow">Next step</p><h2>Book a free call<br />with Elijah</h2>
+            <p class="side-p">A quick 15-minute intro or a 30-minute working session. Bring your NAICS codes and the work you want to win. You leave with a plan, whether or not we work together.</p>
             <div class="acts"><a class="btn btn-light" href="{BOOK_URL}">{BOOK} <i>→</i></a><a class="tl light" href="mailto:{EMAIL}">{EMAIL} <i>→</i></a></div></div>
           {form("Or send us a note", "New enquiry from vorioadvisory.com (home)", [NAME, WORK, [("UEI or CAGE code (optional)", "uei_cage", "text", False, ""), ("NAICS codes (optional)", "naics", "text", False, "")]], "Request a consultation", "Received. We will reply within one business day.", form_id="home-form")}
         </div>
@@ -767,7 +770,7 @@ def pricelist_html():
 
 PRICING_FAQ = [
     ("What counts as a submission?", "One complete response to one solicitation, prepared to the bid’s instructions and handed to you for approval and signature."),
-    ("How much does a pack cost?", "Every engagement is quoted for your business after a free 20-minute call, based on your volume and the kind of bids you go after. You get the quote in writing before any work starts."),
+    ("How much does a pack cost?", "Every engagement is quoted for your business after a free call, based on your volume and the kind of bids you go after. You get the quote in writing before any work starts."),
     ("What is the pilot month?", "The Team pack can start with a pilot month, so you can see the work before committing to a full monthly plan."),
     ("Who approves pricing and submits?", "You do. We build the pricing from real supplier quotes; your authorized team approves, signs and submits."),
     ("Is registration or certification work included?", "Every pack includes free SAM renewal, opportunity intelligence and CIDK onboarding. Other services are quoted separately after a free call, based on what your business needs."),
@@ -785,7 +788,7 @@ other = [("SAM registration and renewals", "Registration itself is free on SAM.g
 pricing = f"""      <section class="pagehero">
         <div class="wrap">
           <p class="crumb"><a href="/">Home</a> / Proposal packs</p>
-          {secthead("Proposal packs", "Monthly proposal packs", "Three monthly proposal packs. Every engagement is quoted for your business after a free 20-minute call, in writing, before any work starts.", "h1")}
+          {secthead("Proposal packs", "Monthly proposal packs", "Three monthly proposal packs. Every engagement is quoted for your business after a free call, in writing, before any work starts.", "h1")}
         </div>
       </section>
       <section class="section" style="padding-top:0">
@@ -833,7 +836,7 @@ pricing = f"""      <section class="pagehero">
       </section>
 {cta("Not sure which pack fits?", "Start with the free company analysis. It shows how many bids you could be going after each month.")}"""
 pages.append(write("/pricing", "Federal Proposal Writing Packs for Small Businesses | Vorio Advisory",
-                   "Vorio proposal packs: Starter for 10 submissions a month, Team for 30, Premium for 60. Every engagement is quoted after a free 20-minute call.",
+                   "Vorio proposal packs: Starter for 10 submissions a month, Team for 30, Premium for 60. Every engagement is quoted after a free call.",
                    pricing, "/pricing", [faq_ld(PRICING_FAQ)]))
 
 # ---------------------------------------------------------------- PARTNERS
@@ -888,7 +891,7 @@ fa = f"""      <section class="pagehero gridbg">
             <div>
               <p class="eyebrow">FREE. NO OBLIGATION.</p>
               <h1 class="page-title" style="margin:16px 0 20px">Know where you stand in federal contracting.</h1>
-              <p class="lede muted" style="font-size:18px">We review your company the way a contracting officer would, then send a plain-language write-up and walk you through it in 20 minutes. It costs nothing.</p>
+              <p class="lede muted" style="font-size:18px">We review your company the way a contracting officer would, then send a plain-language write-up and walk you through it in 15 minutes. It costs nothing.</p>
               <ol class="steps">{''.join(f'<li><span class="n">{n}</span><div><h2>{e(t)}</h2><p>{e(d)}</p></div></li>' for n, t, d in fa_items)}</ol>
             </div>
             {form("Request your free analysis", "Free company analysis request", [NAME, WORK, [("UEI or CAGE code", "uei_cage", "text", False, ""), ("NAICS codes (if you know them)", "naics", "text", False, "")], [("Certifications held (optional)", "certifications", "text", False, ""), ("State", "state", "text", False, "address-level1")]], "Send me my analysis", "Received. We will start your analysis and reply within one business day.", select=False)}
@@ -947,8 +950,8 @@ contact = f"""      <section class="pagehero gridbg">
           <div class="split form-right">
             <div style="display:grid;gap:24px;align-content:start">
               <div><p class="eyebrow">TALK TO US</p><h1 class="page-title" style="margin:16px 0 20px">Contact<br />Vorio Advisory</h1>
-              <p class="muted" style="font-size:18px">Book 20 minutes, send us a note, or ask for the free company analysis. A person reads every message.</p></div>
-              <div class="book-elijah"><img src="/assets/ceo-now.jpg" alt="Elijah Stolarski" width="72" height="72" /><div><p class="eyebrow">BOOK A CALL WITH ELIJAH</p><p class="muted" style="margin:4px 0 10px">20 minutes with our Founder &amp; CEO.</p><a class="btn btn-primary" href="{BOOK_URL}">{BOOK}&nbsp;→</a></div></div>
+              <p class="muted" style="font-size:18px">Book a call, send us a note, or ask for the free company analysis. A person reads every message.</p></div>
+              <div class="book-elijah"><img src="/assets/ceo-now.jpg" alt="Elijah Stolarski" width="72" height="72" /><div><p class="eyebrow">BOOK A CALL WITH ELIJAH</p><p class="muted" style="margin:4px 0 10px">15 or 30 minutes with our Founder &amp; CEO.</p><a class="btn btn-primary" href="{BOOK_URL}">{BOOK}&nbsp;→</a></div></div>
               <div><p class="eyebrow">EMAIL</p><p style="margin-top:4px"><a class="link" style="font-size:18px" href="mailto:{EMAIL}">{EMAIL}</a></p></div>
               <div><p class="eyebrow">PHONE</p><p style="margin-top:4px"><a class="link" style="font-size:18px" href="tel:{PHONE_TEL}">{PHONE}</a></p></div>
               {li}
@@ -1044,7 +1047,7 @@ for s in SERVICES:
               <p class="intro">{e(s["intro"])}</p>
               <div class="actions"><a class="btn btn-primary" href="{BOOK_URL}">{BOOK}&nbsp;→</a><a class="btn btn-outline" href="/free-analysis">Free company analysis</a></div>
             </div>
-            <aside class="summary"><p class="eyebrow">{e(s["name"])}</p><div class="svc-price"><b>{e(svc_price(s["slug"])[0])}</b><span>{e(svc_price(s["slug"])[1])}</span></div><p class="svc-pnote">{e(svc_price(s["slug"])[2])}</p><ul class="ticks" style="margin:0">{summ}</ul><a class="btn btn-light btn-block" href="{BOOK_URL}">{BOOK}&nbsp;→</a><p class="svc-who">20 minutes with Elijah, the founder. Free.</p></aside>
+            <aside class="summary"><p class="eyebrow">{e(s["name"])}</p><div class="svc-price"><b>{e(svc_price(s["slug"])[0])}</b><span>{e(svc_price(s["slug"])[1])}</span></div><p class="svc-pnote">{e(svc_price(s["slug"])[2])}</p><ul class="ticks" style="margin:0">{summ}</ul><a class="btn btn-light btn-block" href="{BOOK_URL}">{BOOK}&nbsp;→</a><p class="svc-who">15 or 30 minutes with Elijah, the founder. Free.</p></aside>
           </div>
         </div>
       </section>
@@ -1289,6 +1292,32 @@ cidk = f"""      <section class="pagehero gridbg cidk-hero">
 {cta("Want CIDK running for your business?", "Onboarding is free for every Vorio client, and it starts with the free company analysis.")}"""
 pages.append(write("/cidk", "CIDK: Federal Pipeline Software, Free for Vorio Clients | Vorio Advisory",
                    "CIDK screens SAM.gov notices, compares quotes and runs contracts after award. Free onboarding for every Vorio client.", cidk, "/services/"))
+
+# ---------------------------------------------------------------- BOOK A CALL (Cal.com)
+CAL_EVENTS = [("15min", "15 minutes", "Quick intro", "Tell us where you are and get a straight answer on the next step."),
+              ("30min", "30 minutes", "Working session", "Walk through your NAICS codes, certifications and the bids you want, and leave with a plan.")]
+cal_tabs = "".join(f'<button type="button" class="bk-opt{" on" if i == 0 else ""}" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-cal="https://cal.com/{CAL_BASE}/{slug}" data-src="https://cal.com/{CAL_BASE}/{slug}/embed?embed=&amp;embedType=inline&amp;layout=month_view&amp;theme=light"><b>{e(dur)}</b><span>{e(name)}</span><small>{e(d)}</small></button>' for i, (slug, dur, name, d) in enumerate(CAL_EVENTS))
+book = f"""      <section class="section book-page">
+        <div class="wrap book-grid">
+          <div class="book-side">
+            <p class="crumb"><a href="/">Home</a> / Book a call</p>
+            <h1 class="page-title">Book a free call with Elijah</h1>
+            <p class="lede">Talk to Elijah Stolarski, our founder. Bring your NAICS codes and the work you want to win. You leave with a plan, whether or not we work together.</p>
+            <div class="bk-opts" role="tablist" aria-label="Call length">{cal_tabs}</div>
+            <ul class="book-facts">
+              <li><b>Free</b><span>No obligation, no sales deck</span></li>
+              <li><b>Google Meet</b><span>Invite and reminder sent by email</span></li>
+            </ul>
+            <p class="book-alt">Prefer email? <a class="link" href="mailto:{EMAIL}">{EMAIL}</a> · <a class="link" href="tel:{PHONE_TEL}">{PHONE}</a></p>
+          </div>
+          <div class="book-cal">
+            <iframe id="cal-frame" src="https://cal.com/{CAL_BASE}/15min/embed?embed=&amp;embedType=inline&amp;layout=month_view&amp;theme=light" title="Pick a time for your free call" allow="payment" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <p class="book-fallback">Calendar not loading? <a class="link" id="cal-open" href="https://cal.com/{CAL_BASE}/15min" target="_blank" rel="noopener noreferrer">Open it in a new tab</a>.</p>
+          </div>
+        </div>
+      </section>
+"""
+pages.append(write("/book", "Book a Free Call | Vorio Advisory", "Pick a time for a free 15- or 30-minute call with Elijah Stolarski, founder of Vorio Advisory. Bring your NAICS codes and leave with a plan.", book))
 
 # ---------------------------------------------------------------- PRIVACY, 404
 LEGAL_CTX = dict(entity=LEGAL_ENTITY, address=e(ADDRESS), email=EMAIL, state=LEGAL_STATE, updated=LEGAL_UPDATED)
