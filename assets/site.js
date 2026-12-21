@@ -73,9 +73,23 @@ document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Book page: switch between the 15- and 30-minute Cal.com calendars
-(()=>{const f=document.getElementById('cal-frame');if(!f)return;const open=document.getElementById('cal-open');
+// Book page: Cal.com official inline embed, one calendar per call length (loaded on first view)
+(()=>{const box=document.getElementById('cal-inline');if(!box)return;const base=box.dataset.calBase;
+  (function(C,A,L){const p=(a,ar)=>{a.q.push(ar)};const d=C.document;C.Cal=C.Cal||function(){const cal=C.Cal,ar=arguments;
+    if(!cal.loaded){cal.ns={};cal.q=cal.q||[];d.head.appendChild(d.createElement('script')).src=A;cal.loaded=true}
+    if(ar[0]===L){const api=function(){p(api,arguments)};const ns=ar[1];api.q=api.q||[];
+      if(typeof ns==='string'){cal.ns[ns]=cal.ns[ns]||api;p(cal.ns[ns],ar);p(cal,['initNamespace',ns])}else p(cal,ar);return}
+    p(cal,ar)}})(window,'https://app.cal.com/embed/embed.js','init');
+  const open=document.getElementById('cal-open');const made={};
+  const show=slug=>{box.querySelectorAll('.cal-pane').forEach(x=>x.hidden=x.dataset.slug!==slug);
+    if(made[slug])return;made[slug]=1;const el=document.createElement('div');el.className='cal-pane';el.dataset.slug=slug;el.id='cal-'+slug;box.appendChild(el);
+    const ns='v'+slug;Cal('init',ns,{origin:'https://app.cal.com'});
+    Cal.ns[ns]('inline',{elementOrSelector:'#cal-'+slug,calLink:base+'/'+slug,config:{layout:'month_view',theme:'light'}});
+    Cal.ns[ns]('ui',{theme:'light',hideEventTypeDetails:false,layout:'month_view',cssVarsPerTheme:{light:{'cal-brand':'#0B1D36'}}});
+    Cal.ns[ns]('on',{action:'linkReady',callback:()=>box.classList.add('ready')});};
+  show(box.dataset.calSlug);
   document.querySelectorAll('.bk-opt').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.bk-opt').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false')});
-    f.src=b.dataset.src;if(open)open.href=b.dataset.cal;if(innerWidth<900)f.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});}));})();
+    const slug=b.dataset.cal.split('/').pop();show(slug);if(open)open.href=b.dataset.cal;if(innerWidth<900)box.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});}));})();
 
 // CIDK recordings: load and play only on screen; reduced motion keeps the still poster with a play button
 (()=>{const vs=[...document.querySelectorAll('.cvid video')];if(!vs.length)return;

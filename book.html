@@ -2,16 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-src https://cal.com https://app.cal.com; upgrade-insecure-requests" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://app.cal.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://formsubmit.co https://app.cal.com https://cal.com; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-src https://cal.com https://app.cal.com; upgrade-insecure-requests" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Book a Free Call | Vorio Advisory</title>
-    <meta name="description" content="Pick a time for a free 15- or 30-minute call with Elijah Stolarski, founder of Vorio Advisory. Bring your NAICS codes and leave with a plan." />
+    <meta name="description" content="Pick a time for a free 15- or 30-minute video call with Elijah Stolarski, founder of Vorio Advisory. Bring your NAICS codes and leave with a plan." />
     <link rel="canonical" href="https://vorioadvisory.com/book" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://vorioadvisory.com/book" />
     <meta property="og:title" content="Book a Free Call | Vorio Advisory" />
-    <meta property="og:description" content="Pick a time for a free 15- or 30-minute call with Elijah Stolarski, founder of Vorio Advisory. Bring your NAICS codes and leave with a plan." />
+    <meta property="og:description" content="Pick a time for a free 15- or 30-minute video call with Elijah Stolarski, founder of Vorio Advisory. Bring your NAICS codes and leave with a plan." />
     <meta property="og:image" content="https://vorioadvisory.com/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -21,7 +21,7 @@
     <link rel="icon" href="/assets/v-mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="stylesheet" href="/assets/site.css?v=40029826" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -48,12 +48,12 @@
             <div class="bk-opts" role="tablist" aria-label="Call length"><button type="button" class="bk-opt on" role="tab" aria-selected="true" data-cal="https://cal.com/elijah-stolarski-0biyzd/15min" data-src="https://cal.com/elijah-stolarski-0biyzd/15min/embed?embed=&amp;embedType=inline&amp;layout=month_view&amp;theme=light"><b>15 minutes</b><span>Quick intro</span><small>Tell us where you are and get a straight answer on the next step.</small></button><button type="button" class="bk-opt" role="tab" aria-selected="false" data-cal="https://cal.com/elijah-stolarski-0biyzd/30min" data-src="https://cal.com/elijah-stolarski-0biyzd/30min/embed?embed=&amp;embedType=inline&amp;layout=month_view&amp;theme=light"><b>30 minutes</b><span>Working session</span><small>Walk through your NAICS codes, certifications and the bids you want, and leave with a plan.</small></button></div>
             <ul class="book-facts">
               <li><b>Free</b><span>No obligation, no sales deck</span></li>
-              <li><b>Google Meet</b><span>Invite and reminder sent by email</span></li>
+              <li><b>Video call</b><span>Invite and reminder sent by email</span></li>
             </ul>
             <p class="book-alt">Prefer email? <a class="link" href="mailto:elijah@vorioadvisory.com">elijah@vorioadvisory.com</a> · <a class="link" href="tel:+15402422647">(540) 242-2647</a></p>
           </div>
           <div class="book-cal">
-            <iframe id="cal-frame" src="https://cal.com/elijah-stolarski-0biyzd/15min/embed?embed=&amp;embedType=inline&amp;layout=month_view&amp;theme=light" title="Pick a time for your free call" allow="payment" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div id="cal-inline" class="cal-inline" data-cal-base="elijah-stolarski-0biyzd" data-cal-slug="15min" aria-label="Pick a time for your free call"><p class="cal-loading">Loading Elijah's calendar…</p></div>
             <p class="book-fallback">Calendar not loading? <a class="link" id="cal-open" href="https://cal.com/elijah-stolarski-0biyzd/15min" target="_blank" rel="noopener noreferrer">Open it in a new tab</a>.</p>
           </div>
         </div>
@@ -78,6 +78,6 @@
         </div>
       </div>
     </footer>
-    <script src="/assets/site.js" defer></script>
+    <script src="/assets/site.js?v=40029826" defer></script>
   </body>
 </html>
