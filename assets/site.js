@@ -38,31 +38,31 @@ document.querySelectorAll('form.js-send').forEach(form=>{
     try{log.push(Date.now());localStorage.setItem('vorio_sends',JSON.stringify(log))}catch(_){}
     const label=btn?btn.innerHTML:'';
     if(btn){btn.disabled=true;btn.classList.add('sending');btn.innerHTML='<span class="spin" aria-hidden="true"></span>Sending…';}
-    const slow=setTimeout(()=>show('Still sending. This can take up to a minute, please keep this page open.'),8000);
-    let res,data={};
-    try{
-      res=await fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)});
-      data=await res.json().catch(()=>({}));
-    }catch(err){
-      // Network blocked (for example inside an embedded preview): send the form the classic way in a new tab.
-      try{form.target='_blank';HTMLFormElement.prototype.submit.call(form);
-        show('Almost there: confirm your message on the page that just opened in a new tab.');if(btn)btn.disabled=false;return;}catch(e2){}
-    }
-    try{
-      if(!res||!res.ok||String(data.success)==='false')throw new Error((data&&data.message)||'send failed');
-      clearTimeout(slow);form.reset();
-      // Replace the form with a clear confirmation.
-      const h=form.offsetHeight;const done=document.createElement('div');done.className='form-done';done.setAttribute('role','status');done.tabIndex=-1;
-      done.style.minHeight=Math.min(h,420)+'px';
-      done.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg><h2>Message sent</h2><p></p><p class="fd-sub">Need us sooner? Call <a href="tel:+15402422647">(540) 242-2647</a>.</p>';
-      done.querySelector('p').textContent=(form.dataset.ok||'We will reply within one business day.').replace(/^(Received|Done)\.\s*/,'');
-      form.replaceWith(done);done.focus({preventScroll:true});
-      const r=done.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight)done.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
-      return;
-    }catch(err){
+    const fail='Something went wrong and your message was not sent. Please email elijah@vorioadvisory.com or call (540) 242-2647.';
+    const reset=()=>{if(btn&&btn.isConnected){btn.disabled=false;btn.classList.remove('sending');btn.innerHTML=label;}};
+    // FormSubmit can take 20+ seconds to answer. The request is sent with keepalive, so it finishes even if the visitor
+    // leaves the page; we show the confirmation as soon as it is safely on its way and only fall back if it fails.
+    const body=new FormData(form);
+    const sending=fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',headers:{'Accept':'application/json'},body,keepalive:true})
+      .then(r=>r.json().catch(()=>({})).then(d=>{if(!r.ok||String(d.success)==='false')throw new Error(d.message||('HTTP '+r.status));return true}));
+    let early;
+    try{early=await Promise.race([sending,new Promise(r=>setTimeout(()=>r('pending'),1200))]);}
+    catch(err){
       console.warn('Form not sent:',err.message);
-      show('Something went wrong and your message was not sent. Please email elijah@vorioadvisory.com.',true);
-    }finally{clearTimeout(slow);if(btn&&btn.isConnected){btn.disabled=false;btn.classList.remove('sending');btn.innerHTML=label;}}
+      if(err instanceof TypeError){ // network blocked (for example inside an embedded preview): classic submit in a new tab
+        try{form.target='_blank';HTMLFormElement.prototype.submit.call(form);show('Almost there: confirm your message on the page that just opened in a new tab.');reset();return;}catch(e2){}
+      }
+      show(fail,true);reset();return;
+    }
+    form.reset();
+    const h=form.offsetHeight;const done=document.createElement('div');done.className='form-done';done.setAttribute('role','status');done.tabIndex=-1;
+    done.style.minHeight=Math.min(h,420)+'px';
+    done.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg><h2>Message sent</h2><p></p><p class="fd-sub">Need us sooner? Call <a href="tel:+15402422647">(540) 242-2647</a>.</p>';
+    done.querySelector('p').textContent=(form.dataset.ok||'We will reply within one business day.').replace(/^(Received|Done)\.\s*/,'');
+    form.replaceWith(done);done.focus({preventScroll:true});
+    const rr=done.getBoundingClientRect();if(rr.top<80||rr.bottom>innerHeight)done.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
+    if(early==='pending')sending.catch(err=>{console.warn('Form not sent:',err.message);done.classList.add('err');
+      done.innerHTML='<h2>Message not sent</h2><p></p>';done.querySelector('p').textContent=fail;});
   });
 });
 

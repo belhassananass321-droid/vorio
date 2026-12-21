@@ -1090,3 +1090,4 @@ h1,h2,h3{text-wrap:balance}
 @keyframes fdDraw{to{stroke-dashoffset:0}}
 @keyframes fdIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.form-done,.spin{animation:none}.form-done circle,.form-done path{animation:none;stroke-dashoffset:0}}
+.form-done.err h2{color:#a8071a}
