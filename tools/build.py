@@ -12,6 +12,9 @@ import legal
 SV = {x['slug']: x for x in SERVICES}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import hashlib
+# Version tag on site.css / site.js links so browsers fetch new styles right after a deploy
+ASSET_V = hashlib.sha1(b"".join(open(os.path.join(ROOT, "assets", f), "rb").read() for f in ("site.css", "site.js"))).hexdigest()[:8]
 SITE = "https://vorioadvisory.com"
 
 # ---------------------------------------------------------------- SETTINGS
@@ -21,8 +24,8 @@ EMAIL = "elijah@vorioadvisory.com"
 FORM_ID = ""
 FORM_ACTION = f"https://formsubmit.co/{FORM_ID or EMAIL}"
 # Content Security Policy: only this site's own files run; forms may only post to FormSubmit.
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-       "font-src 'self'; media-src 'self'; connect-src 'self' https://formsubmit.co; "
+CSP = ("default-src 'self'; script-src 'self' https://app.cal.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+       "font-src 'self'; media-src 'self'; connect-src 'self' https://formsubmit.co https://app.cal.com https://cal.com; "
        "form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-src https://cal.com https://app.cal.com; "
        "upgrade-insecure-requests")
 BOOK_URL = "/book"   # branded booking page with the Cal.com calendar (Boss 2026-12-21)
@@ -142,7 +145,7 @@ def head(title, desc, path, ld=None):
     <link rel="icon" href="/assets/v-mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="stylesheet" href="/assets/site.css?v={ASSET_V}" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -206,7 +209,7 @@ def footer():
       </div>
     </footer>
     <a class="m-bar" href="{BOOK_URL}">{BOOK} <i>→</i></a>
-    <script src="/assets/site.js" defer></script>
+    <script src="/assets/site.js?v={ASSET_V}" defer></script>
   </body>
 </html>
 """
@@ -1306,18 +1309,18 @@ book = f"""      <section class="section book-page">
             <div class="bk-opts" role="tablist" aria-label="Call length">{cal_tabs}</div>
             <ul class="book-facts">
               <li><b>Free</b><span>No obligation, no sales deck</span></li>
-              <li><b>Google Meet</b><span>Invite and reminder sent by email</span></li>
+              <li><b>Video call</b><span>Invite and reminder sent by email</span></li>
             </ul>
             <p class="book-alt">Prefer email? <a class="link" href="mailto:{EMAIL}">{EMAIL}</a> · <a class="link" href="tel:{PHONE_TEL}">{PHONE}</a></p>
           </div>
           <div class="book-cal">
-            <iframe id="cal-frame" src="https://cal.com/{CAL_BASE}/15min/embed?embed=&amp;embedType=inline&amp;layout=month_view&amp;theme=light" title="Pick a time for your free call" allow="payment" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div id="cal-inline" class="cal-inline" data-cal-base="{CAL_BASE}" data-cal-slug="15min" aria-label="Pick a time for your free call"><p class="cal-loading">Loading Elijah's calendar…</p></div>
             <p class="book-fallback">Calendar not loading? <a class="link" id="cal-open" href="https://cal.com/{CAL_BASE}/15min" target="_blank" rel="noopener noreferrer">Open it in a new tab</a>.</p>
           </div>
         </div>
       </section>
 """
-pages.append(write("/book", "Book a Free Call | Vorio Advisory", "Pick a time for a free 15- or 30-minute call with Elijah Stolarski, founder of Vorio Advisory. Bring your NAICS codes and leave with a plan.", book))
+pages.append(write("/book", "Book a Free Call | Vorio Advisory", "Pick a time for a free 15- or 30-minute video call with Elijah Stolarski, founder of Vorio Advisory. Bring your NAICS codes and leave with a plan.", book))
 
 # ---------------------------------------------------------------- PRIVACY, 404
 LEGAL_CTX = dict(entity=LEGAL_ENTITY, address=e(ADDRESS), email=EMAIL, state=LEGAL_STATE, updated=LEGAL_UPDATED)
