@@ -1091,3 +1091,23 @@ h1,h2,h3{text-wrap:balance}
 @keyframes fdIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.form-done,.spin{animation:none}.form-done circle,.form-done path{animation:none;stroke-dashoffset:0}}
 .form-done.err h2{color:#a8071a}
+/* Book a call page (Cal.com, 2026-12-21) */
+.book-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:start}
+.book-side .page-title{font-size:clamp(38px,4.6vw,64px);margin:8px 0 18px}
+.book-side .lede{font-size:18px;color:var(--ink-2);max-width:46ch;margin:0 0 28px}
+.bk-opts{display:grid;gap:12px;margin-bottom:28px}
+.bk-opt{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:baseline;text-align:left;padding:18px 20px;border:1px solid var(--rule-d);background:#fff;cursor:pointer;font:inherit;color:var(--ink);transition:border-color 180ms var(--ease-out,ease),box-shadow 180ms var(--ease-out,ease),transform 140ms var(--ease-out,ease)}
+.bk-opt b{font-family:"Inter Tight",var(--sans);font-size:20px;font-weight:600;letter-spacing:-.02em}
+.bk-opt span{font-weight:600}
+.bk-opt small{grid-column:1/-1;color:var(--slate);font-size:14.5px;margin-top:4px}
+.bk-opt:hover{border-color:var(--ink)}
+.bk-opt:active{transform:scale(.99)}
+.bk-opt.on{border-color:#1E6BFF;box-shadow:0 0 0 1px #1E6BFF inset}
+.bk-opt:focus-visible{outline:2px solid #1E6BFF;outline-offset:2px}
+.book-facts{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--rule);padding-top:20px}
+.book-facts li{display:flex;flex-direction:column;gap:2px}.book-facts b{font-weight:600}.book-facts span{color:var(--slate);font-size:14.5px}
+.book-alt{color:var(--slate);font-size:15px}
+.book-cal{background:#fff;border:1px solid var(--rule);min-height:700px;position:relative}
+.book-cal iframe{display:block;width:100%;height:720px;border:0}
+.book-fallback{font-size:13.5px;color:var(--slate);padding:10px 16px;border-top:1px solid var(--rule);margin:0}
+@media (max-width:900px){.book-grid{grid-template-columns:1fr}.book-cal iframe{height:980px}}

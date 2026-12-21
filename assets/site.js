@@ -72,6 +72,11 @@ document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.
 
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Book page: switch between the 15- and 30-minute Cal.com calendars
+(()=>{const f=document.getElementById('cal-frame');if(!f)return;const open=document.getElementById('cal-open');
+  document.querySelectorAll('.bk-opt').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.bk-opt').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false')});
+    f.src=b.dataset.src;if(open)open.href=b.dataset.cal;if(innerWidth<900)f.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});}));})();
+
 // CIDK recordings: load and play only on screen; reduced motion keeps the still poster with a play button
 (()=>{const vs=[...document.querySelectorAll('.cvid video')];if(!vs.length)return;
   const load=v=>{if(!v.src){v.src=v.dataset.src}};
