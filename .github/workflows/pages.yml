@@ -33,7 +33,7 @@ jobs:
           cp *.html .nojekyll CNAME robots.txt sitemap.xml _site/
           cp -r assets services .well-known _site/
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - name: Deploy to GitHub Pages
