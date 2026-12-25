@@ -38,7 +38,7 @@ jobs:
           path: _site
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const publish = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/publish-pages.js`);
